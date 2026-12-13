@@ -1,0 +1,6 @@
+Z.scan distributes unmodified Tesseract.js 7.0.0 and Tesseract.js-core 7.0.0
+and the Arabic and English best_int language data from @tesseract.js-data 1.0.0.
+https://github.com/naptha/tesseract.js
+https://github.com/naptha/tesseract.js-core
+https://github.com/naptha/tessdata
+See LICENSE.txt and included JavaScript dependency license notices.

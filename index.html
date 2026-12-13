@@ -36,8 +36,8 @@
   header .privacy { margin-inline-start: auto; font-size: 11px; color: var(--muted); }
   main { max-width: 760px; margin: 0 auto; padding: 16px; }
   .capture-row { display: flex; gap: 10px; margin-bottom: 12px; }
-  .tools-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
-  @media (max-width: 560px) { .tools-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } #btnLib { grid-column: 1 / -1; } }
+  .tools-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+  @media (max-width: 680px) { .tools-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .btn { border: none; border-radius: 14px; padding: 15px 10px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; }
   .capture-row .btn { flex: 1; }
   .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: var(--ink); box-shadow: 0 4px 18px rgba(18,196,139,.35); }
@@ -51,6 +51,7 @@
   #btnPdfImg { --tool-fg: #c5ffeb; --tool-bg: #18463f; --tool-border: #4c9e89; }
   #btnPdfWord { --tool-fg: #d7e8ff; --tool-bg: #243f64; --tool-border: #628fc9; }
   #btnLib { --tool-fg: #ebddff; --tool-bg: #3c3058; --tool-border: #8b73b8; }
+  #btnOCR { --tool-fg: #fff0b0; --tool-bg: #474021; --tool-border: #aa8e4c; }
   .tool-arrow { font-size: 18px; line-height: 1; }
   .tool-card:focus-visible, .page-name:focus-visible, .page-card .ops button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
   .tray { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; }
@@ -128,6 +129,22 @@
   .img-grid .page-card img { height: 120px; }
   #docPreview { margin: 14px 0; text-align: center; }
   #docPreview img { max-width: 240px; border: 1px solid var(--brd); border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+  .ocr-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+  .ocr-lang { display: grid; gap: 6px; font-size: 13px; }
+  .ocr-controls .btn { font-size: 13px; min-height: 44px; }
+  .ocr-inputs { list-style: none; margin: 12px 0; padding: 0; }
+  .ocr-inputs li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; border-bottom: 1px solid var(--brd); font-size: 13px; min-height: 44px; }
+  .ocr-inputs bdi { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ocr-inputs button { flex: none; color: #ffd3d3; padding: 6px 10px; min-height: 38px; }
+  .ocr-result { margin: 12px 0; padding: 12px; background: var(--glass); border: 1px solid var(--brd); border-radius: 12px; }
+  .ocr-result label { display: block; font-weight: 700; margin-bottom: 8px; overflow-wrap: anywhere; }
+  .ocr-result textarea { width: 100%; min-height: 130px; border-radius: 8px; padding: 10px; font: inherit; font-size: 16px; color: var(--text); background: #102b36; border: 1px solid #68818d; resize: vertical; }
+  .ocr-review { margin: 12px 0 6px; color: #fff0b0; font-size: 13px; }
+  .ocr-option { display: block; font-size: 13px; }
+  .ocr-bar { flex-wrap: wrap; }
+  .ocr-bar .btn { flex: 1 1 100px; padding-inline: 8px; }
+  #ocrStatus { margin: 10px 0 6px; }
+  #ocrProgress { width: 100%; accent-color: var(--accent); }
   /* signature */
   #sigPadWrap { background: rgba(255,255,255,.92); border-radius: 14px; border: 1px solid var(--brd); overflow: hidden; margin: 12px 0; }
   #sigPad { width: 100%; height: 220px; display: block; touch-action: none; cursor: crosshair; }
@@ -167,6 +184,7 @@
     <button class="tool-card" id="btnDocTool" aria-label="تحويل Word إلى PDF"><bdi>Word</bdi><span class="tool-arrow" aria-hidden="true">←</span><bdi>PDF</bdi></button>
     <button class="tool-card" id="btnPdfImg" aria-label="تحويل PDF إلى صور"><bdi>PDF</bdi><span class="tool-arrow" aria-hidden="true">←</span><bdi>صور</bdi></button>
     <button class="tool-card" id="btnPdfWord" aria-label="تحويل PDF إلى Word"><bdi>PDF</bdi><span class="tool-arrow" aria-hidden="true">←</span><bdi>Word</bdi></button>
+    <button class="tool-card" id="btnOCR">استخراج النص</button>
     <button class="tool-card" id="btnLib">مستنداتي</button>
   </div>
   <div class="tray" id="tray"></div>
@@ -315,6 +333,34 @@
   <div class="sheet-bar">
     <div class="grow" id="pdfWordInfo"></div>
     <button class="btn btn-primary" id="btnWordDownload" disabled>تنزيل Word</button>
+  </div>
+</div>
+
+<div id="ocrSheet" class="sheet" aria-labelledby="ocrTitle">
+  <div class="sheet-head"><span id="ocrTitle">استخراج النص من الصور</span><button class="close" id="btnOCRClose">رجوع</button></div>
+  <div class="sheet-body">
+    <p class="sheet-note">للنص المطبوع بالعربي والإنكليزي. لا تُرفع صورك أو النصوص. تُحمّل ملفات اللغة المختارة عند استخدامها أول مرة (حتى نحو 9 ميغابايت للغتين)، وبعدها تعمل بلا إنترنت ما دام المتصفح يحتفظ بها.</p>
+    <div class="ocr-controls">
+      <button class="btn btn-ghost" id="btnOCRPick">اختيار صور</button>
+      <button class="btn btn-ghost" id="btnOCRTray">استخدام صفحات المسح</button>
+      <label class="ocr-lang">لغة النص<select id="ocrLang"><option value="mixed">عربي + English</option><option value="ara">عربي</option><option value="eng">English</option></select></label>
+    </div>
+    <input hidden type="file" id="fileOCR" accept="image/*" multiple>
+    <ul id="ocrInputs" class="ocr-inputs" aria-label="صور لاستخراج النص"></ul>
+    <button class="btn btn-primary" id="btnOCRRun" disabled>قراءة النص</button>
+    <button class="btn btn-ghost" id="btnOCRStop" hidden>إيقاف</button>
+    <p id="ocrStatus" class="sheet-note" role="status" aria-live="polite"></p>
+    <progress id="ocrProgress" max="100" hidden aria-label="تقدّم استخراج النص"></progress>
+    <p class="ocr-review" id="ocrReview" hidden>راجع النص والأرقام وعدّلها أدناه قبل التنزيل. اختر لغة واحدة إن كان المستند بلغة واحدة. الخط اليدوي وترتيب الجداول الأصلي غير مدعومين.</p>
+    <div id="ocrResults"></div>
+    <div id="ocrOptions" hidden>
+      <label class="ocr-option"><input type="checkbox" id="ocrColumns"> تقسيم سطر Excel إلى أعمدة</label>
+      <p class="sheet-note">افتراضياً كل سطر في خلية. عند تفعيل التقسيم، اكتب | بين الخانات، أو اترك 3 مسافات أو أكثر. كل صفحة في ورقة عمل منفصلة؛ تُحفظ الأرقام كنص حتى لا تضيع الأصفار في أولها.</p>
+    </div>
+  </div>
+  <div class="sheet-bar ocr-bar">
+    <button class="btn btn-ghost" id="btnOCRWord" disabled>تنزيل Word</button>
+    <button class="btn btn-primary" id="btnOCRExcel" disabled>تنزيل Excel</button>
   </div>
 </div>
 
@@ -1498,6 +1544,81 @@ else global.ZConvert = ZConvert;
 
 </script>
 <script>
+'use strict';
+/* Minimal editable Office documents. All worksheet cells are literal strings,
+   preserving the recognized digits, leading zeros and formula-like text. */
+const ZTextExport = (() => {
+  const enc = new TextEncoder();
+  const decl = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const pkg = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  const types = 'http://schemas.openxmlformats.org/package/2006/content-types';
+  const wp = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const ss = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const mime = kind => 'application/vnd.openxmlformats-officedocument.' + kind;
+  function xml(value) {
+    return String(value).replace(/[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '')
+      .replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
+  }
+  function zip(entries) {
+    return ZConvert.zipStore(entries.map(([name, body]) => ({ name, data: enc.encode(decl + body) })));
+  }
+  function links(items) {
+    return '<Relationships xmlns="' + pkg + '">' + items.map(([id, type, target]) =>
+      `<Relationship Id="${id}" Type="${rel}/${type}" Target="${target}"/>`).join('') + '</Relationships>';
+  }
+  function content(items) {
+    return '<Types xmlns="' + types + '"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+      items.map(([part, type]) => `<Override PartName="/${part}" ContentType="${mime(type)}"/>`).join('') + '</Types>';
+  }
+  const lines = text => text.replace(/\r\n?/g, '\n').split('\n');
+  const rtl = text => /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/u.test(text);
+  function word(pages) {
+    const text = pages.flatMap((page, i) => lines(page).map((line, j) => {
+      const bidi = rtl(line);
+      return '<w:p><w:pPr>' + (i && !j ? '<w:pageBreakBefore/>' : '') +
+        '<w:spacing w:after="75"/>' + (bidi ? '<w:bidi/><w:jc w:val="right"/>' : '') +
+        '</w:pPr><w:r><w:t xml:space="preserve">' + xml(line) + '</w:t></w:r></w:p>';
+    })).join('');
+    const main = 'word/document.xml';
+    return zip([
+      ['[Content_Types].xml', content([[main, 'wordprocessingml.document.main+xml']])],
+      ['_rels/.rels', links([['r1','officeDocument',main]])],
+      [main, `<w:document xmlns:w="${wp}"><w:body>${text}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="900" w:right="900" w:bottom="900" w:left="900" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr></w:body></w:document>`]
+    ]);
+  }
+  function cellColumn(i) {
+    let name = '';
+    for (i++; i > 0; i = Math.floor((i - 1) / 26)) name = String.fromCharCode(65 + (i - 1) % 26) + name;
+    return name;
+  }
+  function excel(pages, splitColumns) {
+    const main = 'xl/workbook.xml';
+    const sheets = pages.map((_, i) => `worksheets/sheet${i + 1}.xml`);
+    const contents = [[main,'spreadsheetml.sheet.main+xml'], ...sheets.map(p => ['xl/' + p,'spreadsheetml.worksheet+xml'])];
+    const data = pages.map((page, n) => {
+      const rows = lines(page).map((line, i) => {
+        const row = i + 1;
+        const fields = !splitColumns ? [line] : line.includes('|') ? line.split('|') : line.split(/\t+| {3,}/);
+        const cells = fields.slice(0, 16384).map((field, col) => `<c r="${cellColumn(col)}${row}" t="inlineStr"><is><t xml:space="preserve">${xml((splitColumns ? field.trim() : field).slice(0, 32767))}</t></is></c>`).join('');
+        return `<row r="${row}">${cells}</row>`;
+      }).join('');
+      return ['xl/' + sheets[n], `<worksheet xmlns="${ss}"><sheetViews><sheetView workbookViewId="0"${rtl(page) ? ' rightToLeft="1"' : ''}/></sheetViews><cols><col min="1" max="${splitColumns ? 16 : 1}" width="${splitColumns ? 24 : 64}" customWidth="1"/></cols><sheetData>${rows}</sheetData></worksheet>`];
+    });
+    const book = pages.map((_, i) => `<sheet name="${i + 1}" sheetId="${i + 1}" r:id="r${i + 1}"/>`).join('');
+    return zip([
+      ['[Content_Types].xml', content(contents)],
+      ['_rels/.rels', links([['r1','officeDocument',main]])],
+      [main, `<workbook xmlns="${ss}" xmlns:r="${rel}"><bookViews><workbookView/></bookViews><sheets>${book}</sheets></workbook>`],
+      ['xl/_rels/workbook.xml.rels', links(sheets.map((p,i) => ['r' + (i + 1),'worksheet',p]))],
+      ...data
+    ]);
+  }
+  return { word, excel };
+})();
+
+</script>
+<script>
 (function () {
   const pages = [];
   const trayEl = document.getElementById('tray');
@@ -2227,6 +2348,188 @@ else global.ZConvert = ZConvert;
   const saveStatus = document.getElementById('saveStatus');
   btnSaveDoc.onclick = () => { inpDocName.value = exportName(); saveStatus.textContent = ''; saveSheet.classList.add('open'); };
   document.getElementById('btnSaveClose').onclick = () => saveSheet.classList.remove('open');
+  /* ---------- offline printed text OCR ---------- */
+  const ocrEl = id => document.getElementById(id);
+  const ocrRoot = new URL('./ocr/', location.href);
+  const ocrItems = [];
+  let ocrTask = null, ocrLoad = null;
+  const ocrSheet = ocrEl('ocrSheet');
+  const ocrInputs = ocrEl('ocrInputs'), ocrResults = ocrEl('ocrResults'), ocrStatus = ocrEl('ocrStatus');
+  const ocrProgress = ocrEl('ocrProgress'), ocrRun = ocrEl('btnOCRRun');
+  const ocrSupported = /^(https?:)$/.test(location.protocol) && isSecureContext && !!window.Worker && !!window.WebAssembly;
+  function updateOCRButtons() {
+    const busy = !!ocrTask;
+    const texts = [...ocrResults.querySelectorAll('textarea')];
+    const hasText = texts.some(t => t.value.trim());
+    ocrEl('btnOCRPick').disabled = busy || !ocrSupported;
+    ocrEl('btnOCRTray').disabled = busy || !ocrSupported || !pages.length;
+    ocrEl('ocrLang').disabled = busy;
+    ocrRun.disabled = busy || !ocrSupported || !ocrItems.length;
+    ocrEl('btnOCRStop').hidden = !busy;
+    ocrEl('ocrReview').hidden = !texts.length;
+    ocrEl('ocrOptions').hidden = !texts.length;
+    ocrEl('btnOCRWord').disabled = ocrEl('btnOCRExcel').disabled = busy || !hasText;
+    ocrInputs.querySelectorAll('button').forEach(b => { b.disabled = busy; });
+  }
+  function resetOCRResult() {
+    ocrResults.replaceChildren();
+    ocrStatus.textContent = '';
+    ocrProgress.hidden = true;
+  }
+  function renderOCRInputs() {
+    ocrInputs.replaceChildren();
+    ocrItems.forEach((page, i) => {
+      const li = document.createElement('li'), name = document.createElement('bdi'), del = document.createElement('button');
+      name.textContent = page.name;
+      del.className = 'btn btn-ghost'; del.textContent = 'إزالة';
+      del.setAttribute('aria-label', 'إزالة ' + page.name);
+      del.onclick = () => { ocrItems.splice(i, 1); resetOCRResult(); renderOCRInputs(); };
+      li.append(name, del); ocrInputs.append(li);
+    });
+    updateOCRButtons();
+  }
+  function setOCRItems(items) {
+    resetOCRResult();
+    ocrItems.splice(0, ocrItems.length, ...items.slice(0, 20));
+    if (items.length > 20) ocrStatus.textContent = 'أضيفت أول 20 صورة. يمكنك قراءة الباقي في دفعة أخرى.';
+    renderOCRInputs();
+  }
+  ocrEl('btnOCR').onclick = () => {
+    ocrSheet.classList.add('open');
+    if (!ocrSupported) ocrStatus.textContent = 'لاستخراج النص، افتح Z.scan من رابط الموقع في متصفح حديث. ملف HTML المنفرد لا يتضمن ملفات التعرّف.';
+    renderOCRInputs();
+  };
+  ocrEl('btnOCRClose').onclick = () => { if (ocrTask) stopOCR(); ocrSheet.classList.remove('open'); };
+  ocrEl('btnOCRPick').onclick = () => ocrEl('fileOCR').click();
+  ocrEl('fileOCR').onchange = function () {
+    if (this.files.length) setOCRItems([...this.files].map(f => ({ name: f.name, file: f })));
+    this.value = '';
+  };
+  ocrEl('btnOCRTray').onclick = () => setOCRItems(pages.map((p,i) => ({ name: p.name || 'صفحة ' + (i + 1), data: p.dataUrl })));
+  function loadOCREngine() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (!ocrLoad) ocrLoad = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      const timer = setTimeout(() => { script.remove(); reject(new Error('OCR engine load timed out')); }, 75000);
+      script.onload = () => { clearTimeout(timer); resolve(window.Tesseract); };
+      script.onerror = () => { clearTimeout(timer); script.remove(); reject(new Error('OCR engine unavailable')); };
+      script.src = new URL('tesseract.min.js', ocrRoot).href;
+      document.head.append(script);
+    }).catch(e => { ocrLoad = null; throw e; });
+    return ocrLoad;
+  }
+  function appendOCRResult(index, data, failed) {
+    const box = document.createElement('article'), label = document.createElement('label'), text = document.createElement('textarea');
+    box.className = 'ocr-result';
+    text.id = 'ocrText' + index; text.dir = 'auto'; text.spellcheck = false;
+    label.htmlFor = text.id;
+    const name = document.createElement('bdi'); name.textContent = ocrItems[index].name;
+    label.append('صفحة ' + (index + 1) + ' · ', name);
+    text.value = data ? data.text.trim() : '';
+    if (!text.value) text.placeholder = failed ? 'لم نستطع قراءة هذه الصورة. يمكنك كتابة النص يدوياً.' : 'لم يظهر نص واضح. جرّب قص الصورة أو تحسين الإضاءة.';
+    text.oninput = updateOCRButtons;
+    box.append(label, text); ocrResults.append(box);
+  }
+  function stopOCR() {
+    if (!ocrTask) return;
+    const task = ocrTask;
+    ocrTask = null;
+    task.abort(new Error('OCR cancelled'));
+    if (task.worker) task.worker.terminate();
+    ocrProgress.hidden = true;
+    ocrStatus.textContent = 'توقفت القراءة. النص المستخرج حتى الآن باقٍ للمراجعة.';
+    updateOCRButtons();
+  }
+  ocrEl('btnOCRStop').onclick = stopOCR;
+  ocrRun.onclick = async () => {
+    if (ocrTask || !ocrItems.length || !ocrSupported) return;
+    resetOCRResult();
+    const task = { worker: null, index: 0 };
+    const abort = new Promise((_, reject) => { task.abort = reject; });
+    const race = p => Promise.race([p, abort]);
+    const timer = setTimeout(() => task.abort(new Error('OCR initialization timed out')), 90000);
+    ocrTask = task;
+    const selected = ocrEl('ocrLang').value;
+    const langs = selected === 'mixed' ? ['ara', 'eng'] : [selected];
+    let errors = 0;
+    ocrStatus.textContent = 'جارٍ تجهيز ملفات القراءة...';
+    ocrProgress.hidden = false; ocrProgress.removeAttribute('value');
+    updateOCRButtons();
+    try {
+      // A first-visit user can start OCR before the app SW takes control. Give
+      // it a brief chance to attach so that this first use also caches assets.
+      if (navigator.serviceWorker && !navigator.serviceWorker.controller) {
+        await race(new Promise(resolve => {
+          const sw = navigator.serviceWorker;
+          const done = () => { clearTimeout(waitForSW); sw.removeEventListener('controllerchange', done); resolve(); };
+          const waitForSW = setTimeout(done, 2500);
+          sw.addEventListener('controllerchange', done);
+        }));
+      }
+      const engine = await race(loadOCREngine());
+      const started = engine.createWorker(langs, 1, {
+        workerPath: new URL('worker.min.js', ocrRoot).href,
+        corePath: new URL('tesseract-core-lstm.wasm.js', ocrRoot).href,
+        langPath: ocrRoot.href,
+        workerBlobURL: false,
+        cacheMethod: 'none',
+        errorHandler: error => { if (!task.worker) task.abort(new Error(String(error))); },
+        logger: event => {
+          if (ocrTask !== task || event.status !== 'recognizing text') return;
+          ocrStatus.textContent = 'قراءة الصفحة ' + (task.index + 1) + ' من ' + ocrItems.length + '...';
+          ocrProgress.value = Math.round(100 * (task.index + event.progress) / ocrItems.length);
+        }
+      }).then(worker => {
+        if (ocrTask !== task) { worker.terminate(); throw new Error('OCR cancelled'); }
+        task.worker = worker; return worker;
+      });
+      const worker = await race(started);
+      clearTimeout(timer);
+      await race(worker.setParameters({ preserve_interword_spaces: '1' }));
+      for (task.index = 0; task.index < ocrItems.length; task.index++) {
+        const item = ocrItems[task.index];
+        const pageTimer = setTimeout(() => task.abort(new Error('OCR page timed out')), 90000);
+        try {
+          const im = await race(item.file ? loadImageFromFile(item.file) : loadImg(item.data));
+          const scale = Math.min(1, 3000 / Math.max(im.naturalWidth, im.naturalHeight));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(im.naturalWidth * scale)); c.height = Math.max(1, Math.round(im.naturalHeight * scale));
+          const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(im, 0, 0, c.width, c.height);
+          const { data } = await race(worker.recognize(c));
+          if (ocrTask !== task) return;
+          appendOCRResult(task.index, data, false);
+        } catch (err) {
+          if (ocrTask !== task || err.message === 'OCR page timed out') throw err;
+          errors++; appendOCRResult(task.index, null, true);
+        } finally { clearTimeout(pageTimer); }
+        updateOCRButtons();
+      }
+      ocrProgress.value = 100;
+      ocrStatus.textContent = errors ? 'انتهت القراءة. تعذّر فتح أو قراءة ' + errors + ' من الصور.' : 'انتهت القراءة. راجع النص والأرقام قبل التنزيل.';
+    } catch (_) {
+      if (ocrTask !== task) return;
+      ocrStatus.textContent = task.worker ? 'لم تكتمل القراءة. جرّب صورة واضحة أو دفعة أصغر.' : 'تعذّر تشغيل القراءة. اتصل بالإنترنت لتحميل ملفات القراءة لأول مرة ثم حاول مجدداً.';
+    } finally {
+      clearTimeout(timer);
+      if (ocrTask === task) {
+        if (task.worker) task.worker.terminate();
+        ocrTask = null; ocrProgress.hidden = true; updateOCRButtons();
+      }
+    }
+  };
+  function downloadOCR(format) {
+    const drafts = [...ocrResults.querySelectorAll('textarea')].map(x => x.value);
+    if (!drafts.some(d => d.trim())) return;
+    try {
+      const word = format === 'docx';
+      const bytes = word ? ZTextExport.word(drafts) : ZTextExport.excel(drafts, ocrEl('ocrColumns').checked);
+      downloadBlob(bytes, 'Z.scan-text-' + new Date().toISOString().slice(0,10) + '.' + format,
+        'application/vnd.openxmlformats-officedocument.' + (word ? 'wordprocessingml.document' : 'spreadsheetml.sheet'));
+    } catch (_) { ocrStatus.textContent = 'تعذّر تجهيز الملف. جرّب دفعة أصغر.'; }
+  }
+  ocrEl('btnOCRWord').onclick = () => downloadOCR('docx');
+  ocrEl('btnOCRExcel').onclick = () => downloadOCR('xlsx');
+
   /* ---------- PWA: register service worker only when hosted over https/localhost ---------- */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     navigator.serviceWorker.register('zscan-sw.js').catch(function () {});
