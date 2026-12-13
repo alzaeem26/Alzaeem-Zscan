@@ -123,12 +123,12 @@
 <body>
 <header>
   <div class="logo">Z<span>.</span>scan</div>
-  <div class="badge">نموذج أولي</div>
   <div class="privacy">المعالجة كاملة على جهازك، لا يُرفع أي مستند</div>
 </header>
 <main>
   <div class="capture-row">
     <button class="btn btn-primary" id="btnShoot">تصوير مستند</button>
+    <button class="btn btn-ghost" id="btnLiveCam">كاميرا مباشرة</button>
     <button class="btn btn-ghost" id="btnImport">استيراد صورة</button>
     <input type="file" id="fileShoot" accept="image/*" capture="environment" hidden>
     <input type="file" id="fileImport" accept="image/*" hidden>
@@ -136,6 +136,8 @@
   <div class="tools-row">
     <button class="tool-card" id="btnImgTool">تحويل صور إلى PDF</button>
     <button class="tool-card" id="btnDocTool">تحويل Word إلى PDF</button>
+    <button class="tool-card" id="btnPdfImg">PDF إلى صور</button>
+    <button class="tool-card" id="btnPdfWord">PDF إلى Word</button>
     <button class="tool-card" id="btnLib">مستنداتي</button>
   </div>
   <div class="tray" id="tray"></div>
@@ -155,7 +157,10 @@
   <button class="btn btn-ghost" id="btnShare" disabled>مشاركة</button>
   <button class="btn btn-primary" id="btnExport" disabled>تصدير PDF</button>
 </div>
-<footer>Z.scan - مسح وقص وتصدير محلياً. لا حاجة لتسجيل دخول.</footer>
+<footer>
+  <div>Z.scan - مسح وقص وتصدير محلياً. لا حاجة لتسجيل دخول.</div>
+  <div style="margin-top:5px">تطوير <b>شركة الزعيم</b> - للتواصل: <a href="tel:0958494344" style="color:var(--accent);text-decoration:none;direction:ltr;display:inline-block">0958494344</a></div>
+</footer>
 
 <div id="imgTool" class="sheet">
   <div class="sheet-head">تحويل صور إلى PDF<button class="close" id="btnImgClose">رجوع</button></div>
@@ -234,6 +239,45 @@
   </div>
 </div>
 
+<div id="camSheet" class="sheet">
+  <div class="sheet-head">كاميرا مباشرة<button class="close" id="btnCamClose">إلغاء</button></div>
+  <div class="sheet-body" style="display:flex;flex-direction:column;align-items:center">
+    <video id="camVideo" autoplay playsinline muted style="width:100%;max-width:560px;border-radius:14px;border:1px solid var(--brd);background:#000"></video>
+    <div class="sheet-note" id="camNote"></div>
+  </div>
+  <div class="sheet-bar">
+    <button class="btn btn-ghost" id="btnTorch" style="display:none">فلاش: مطفأ</button>
+    <div class="grow"></div>
+    <button class="btn btn-primary" id="btnSnap">التقاط</button>
+  </div>
+</div>
+
+<div id="pdfImgSheet" class="sheet">
+  <div class="sheet-head">تحويل PDF إلى صور<button class="close" id="btnPdfImgClose">رجوع</button></div>
+  <div class="sheet-body">
+    <button class="btn btn-primary" id="btnPickPdfImg" style="width:100%">اختيار ملف PDF</button>
+    <input type="file" id="filePdfImg" accept=".pdf,application/pdf" hidden>
+    <div class="sheet-note">يستخرج الصفحات من ملفات PDF المصنوعة من صور (السكانرات وملفات Z.scan). ملفات PDF النصية العادية ما فيها صور للاستخراج.</div>
+    <div class="sheet-note" id="pdfImgStatus"></div>
+    <div class="img-grid" id="pdfImgGrid"></div>
+  </div>
+</div>
+
+<div id="pdfWordSheet" class="sheet">
+  <div class="sheet-head">تحويل PDF إلى Word<button class="close" id="btnPdfWordClose">رجوع</button></div>
+  <div class="sheet-body">
+    <button class="btn btn-primary" id="btnPickPdfWord" style="width:100%">اختيار ملف PDF</button>
+    <input type="file" id="filePdfWord" accept=".pdf,application/pdf" hidden>
+    <div class="sheet-note">كل صفحة بتصير صورة كاملة داخل ملف Word. بيدعم ملفات PDF المصنوعة من صور (السكانرات وملفات Z.scan). تحويل النص لنص قابل للتحرير لسا مش مدعوم.</div>
+    <div class="sheet-note" id="pdfWordStatus"></div>
+    <div class="img-grid" id="pdfWordGrid"></div>
+  </div>
+  <div class="sheet-bar">
+    <div class="grow" id="pdfWordInfo"></div>
+    <button class="btn btn-primary" id="btnWordDownload" disabled>تنزيل Word</button>
+  </div>
+</div>
+
 <div id="editor">
   <div class="stage" id="stage">
     <canvas id="editCanvas"></canvas>
@@ -252,6 +296,7 @@
       <button data-mode="gray">رمادي</button>
       <button data-mode="vivid">ساطع</button>
     </div>
+    <button class="btn btn-ghost" id="btnAddNext">إضافة + صفحة جديدة</button>
     <button class="btn btn-primary" id="btnAdd">إضافة الصفحة</button>
   </div>
 </div>
@@ -1249,6 +1294,163 @@ var ZConvert = {
   A4: { width: PW, height: PH, margin: MARGIN }
 };
 
+
+/* ================= CRC32 + ZIP writer (stored entries) ================= */
+var CRC_TABLE = (function () {
+  var t = new Uint32Array(256), c, n, k;
+  for (n = 0; n < 256; n++) {
+    c = n;
+    for (k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(bytes) {
+  var c = 0xFFFFFFFF;
+  for (var i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function strToBytes(s) {
+  var a = new Uint8Array(s.length);
+  for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 0xff;
+  return a;
+}
+function zipStore(entries) {
+  // entries: [{name, data:Uint8Array}] -> valid ZIP with stored (uncompressed) entries
+  var chunks = [], central = [], offset = 0;
+  function push(a) { chunks.push(a); offset += a.length; }
+  function w16(v) { return new Uint8Array([v & 255, (v >> 8) & 255]); }
+  function w32(v) { return new Uint8Array([v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >>> 24) & 255]); }
+  entries.forEach(function (e) {
+    var name = strToBytes(unescape(encodeURIComponent(e.name)));
+    var crc = crc32(e.data);
+    var localOffset = offset;
+    push(w32(0x04034b50)); push(w16(20)); push(w16(0x0800)); push(w16(0)); push(w16(0)); push(w16(0));
+    push(w32(crc)); push(w32(e.data.length)); push(w32(e.data.length));
+    push(w16(name.length)); push(w16(0));
+    push(name); push(e.data);
+    central.push({ name: name, crc: crc, size: e.data.length, off: localOffset });
+  });
+  var cdStart = offset;
+  central.forEach(function (e) {
+    push(w32(0x02014b50)); push(w16(20)); push(w16(20)); push(w16(0x0800)); push(w16(0)); push(w16(0)); push(w16(0));
+    push(w32(e.crc)); push(w32(e.size)); push(w32(e.size));
+    push(w16(e.name.length)); push(w16(0)); push(w16(0)); push(w16(0)); push(w16(0)); push(w32(0)); push(w32(e.off));
+    push(e.name);
+  });
+  var cdSize = offset - cdStart;
+  push(w32(0x06054b50)); push(w16(0)); push(w16(0));
+  push(w16(entries.length)); push(w16(entries.length));
+  push(w32(cdSize)); push(w32(cdStart)); push(w16(0));
+  var out = new Uint8Array(offset), p = 0;
+  chunks.forEach(function (c) { out.set(c, p); p += c.length; });
+  return out;
+}
+
+/* ================= PDF image extraction (DCTDecode streams) ================= */
+function extractPdfImages(bytes) {
+  // finds embedded JPEGs in image-based PDFs (scans, Z.scan exports). Text/vector PDFs yield [].
+  var s = '';
+  var CH = 65536;
+  for (var i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + CH, bytes.length)));
+  var images = [];
+  // object boundaries first, so header fields are never read from inside binary stream data
+  var objStarts = [];
+  var reObj = /\n(\d+)\s+0\s+obj/g, om;
+  while ((om = reObj.exec(s))) objStarts.push(om.index);
+  function objStartBefore(idx) {
+    var r = 0;
+    for (var i = 0; i < objStarts.length; i++) { if (objStarts[i] < idx) r = objStarts[i]; else break; }
+    return r;
+  }
+  var re = /\/Subtype\s*\/Image/g, m;
+  while ((m = re.exec(s))) {
+    var streamIdx0 = s.indexOf('stream', m.index);
+    if (streamIdx0 < 0 || streamIdx0 > m.index + 1500) continue;
+    var hdr = s.slice(objStartBefore(m.index), streamIdx0);
+    if (!/\/Filter\s*\/DCTDecode/.test(hdr)) continue;
+    var wm = hdr.match(/\/Width\s+(\d+)/), hm = hdr.match(/\/Height\s+(\d+)/);
+    var lm = hdr.match(/\/Length\s+(\d+)/);
+    var streamIdx = streamIdx0;
+    var dataStart = streamIdx + 6;
+    if (s[dataStart] === '\r' && s[dataStart + 1] === '\n') dataStart += 2;
+    else if (s[dataStart] === '\n') dataStart += 1;
+    var len = lm ? +lm[1] : 0;
+    var dataEnd;
+    if (len && dataStart + len <= bytes.length) dataEnd = dataStart + len;
+    else { dataEnd = s.indexOf('endstream', dataStart); if (dataEnd < 0) continue; }
+    var jpeg = bytes.slice(dataStart, dataEnd);
+    // trim to actual JPEG SOI..EOI inside the slice
+    var soi = -1, eoi = -1;
+    for (var j = 0; j < Math.min(jpeg.length - 1, 64); j++) if (jpeg[j] === 0xFF && jpeg[j + 1] === 0xD8) { soi = j; break; }
+    for (var j2 = jpeg.length - 2; j2 >= Math.max(0, jpeg.length - 64); j2--) if (jpeg[j2] === 0xFF && jpeg[j2 + 1] === 0xD9) { eoi = j2 + 2; break; }
+    if (soi >= 0 && eoi > soi) jpeg = jpeg.slice(soi, eoi);
+    if (soi < 0) continue;
+    images.push({ jpeg: jpeg, width: wm ? +wm[1] : 0, height: hm ? +hm[1] : 0 });
+  }
+  return images;
+}
+
+/* ================= PDF (images) -> DOCX ================= */
+function imagesToDocx(images, docName) {
+  var EMU = 9525; // per px @96dpi
+  var maxCx = Math.round(6.3 * 914400); // ~6.3in usable A4 width
+  var rels = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>',
+    '</Relationships>'].join('');
+  var docRels = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'];
+  images.forEach(function (im, i) {
+    docRels.push('<Relationship Id="rImg' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/page' + (i + 1) + '.jpg"/>');
+  });
+  docRels.push('</Relationships>');
+  var body = [];
+  images.forEach(function (im, i) {
+    var cx = im.width * EMU, cy = im.height * EMU;
+    if (cx > maxCx) { cy = Math.round(cy * maxCx / cx); cx = maxCx; }
+    body.push('<w:p><w:pPr><w:spacing w:after="120"/></w:pPr><w:r><w:drawing>' +
+      '<wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">' +
+      '<wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:docPr id="' + (i + 1) + '" name="page' + (i + 1) + '"/>' +
+      '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">' +
+      '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+      '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+      '<pic:nvPicPr><pic:cNvPr id="' + (i + 1) + '" name="page' + (i + 1) + '.jpg"/><pic:cNvPicPr/></pic:nvPicPr>' +
+      '<pic:blipFill><a:blip r:embed="rImg' + (i + 1) + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>' +
+      '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm>' +
+      '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>' +
+      '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>');
+  });
+  var documentXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+    '<w:body>' + body.join('') +
+    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr>' +
+    '</w:body></w:document>';
+  var contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Default Extension="jpg" ContentType="image/jpeg"/>' +
+    '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+    '</Types>';
+  var entries = [
+    { name: '[Content_Types].xml', data: strToBytes(contentTypes) },
+    { name: '_rels/.rels', data: strToBytes(rels) },
+    { name: 'word/_rels/document.xml.rels', data: strToBytes(docRels.join('')) },
+    { name: 'word/document.xml', data: strToBytes(documentXml) }
+  ];
+  images.forEach(function (im, i) {
+    entries.push({ name: 'word/media/page' + (i + 1) + '.jpg', data: im.jpeg });
+  });
+  return zipStore(entries);
+}
+
+ZConvert.zipStore = zipStore;
+ZConvert.crc32 = crc32;
+ZConvert.extractPdfImages = extractPdfImages;
+ZConvert.imagesToDocx = imagesToDocx;
+
 if (typeof module !== 'undefined' && module.exports) module.exports = ZConvert;
 else global.ZConvert = ZConvert;
 
@@ -1269,6 +1471,8 @@ else global.ZConvert = ZConvert;
 
   let editing = null;
   let previewMode = 'document';
+  let filterPreview = null; // {imgd} enhanced warp currently shown instead of the photo
+  let lastCaptureSource = 'picker'; // 'picker' | 'camera' (for batch capture)
 
   function loadImageFromFile(file) {
     return new Promise((res, rej) => {
@@ -1317,10 +1521,11 @@ else global.ZConvert = ZConvert;
   const handles = [...document.querySelectorAll('.handle')];
   const inpPageName = document.getElementById('inpPageName');
 
-  function openEditor(imgData) {
+  function openEditor(imgData, suggestedName) {
     const det = DocScan.detectDocument(imgData);
     editing = { imgData, corners: det.corners, method: det.method };
-    inpPageName.value = '';
+    filterPreview = null;
+    inpPageName.value = suggestedName || '';
     editor.classList.add('open');
     requestAnimationFrame(layoutEditor);
   }
@@ -1335,8 +1540,16 @@ else global.ZConvert = ZConvert;
   }
   function drawEditor() {
     if (!editing) return;
-    const s = canvas._scale;
     const ctx = canvas.getContext('2d');
+    if (filterPreview) {
+      // live filter preview: show the processed crop instead of the photo
+      const fp = filterPreview;
+      const s = canvas._scale;
+      ctx.drawImage(toCanvas(fp), 0, 0, canvas.width, canvas.height);
+      handles.forEach(hEl => { hEl.style.left = '-100px'; hEl.style.top = '-100px'; });
+      return;
+    }
+    const s = canvas._scale;
     ctx.drawImage(toCanvas(editing.imgData), 0, 0, canvas.width, canvas.height);
     ctx.strokeStyle = '#12c48b'; ctx.lineWidth = 2.5; ctx.beginPath();
     editing.corners.forEach((p, i) => i ? ctx.lineTo(p.x * s, p.y * s) : ctx.moveTo(p.x * s, p.y * s));
@@ -1347,10 +1560,17 @@ else global.ZConvert = ZConvert;
       hEl.style.top = (cr.top - sr.top + editing.corners[i].y * s) + 'px';
     });
   }
+  function showFilterPreview() {
+    if (!editing) return;
+    const warped = DocScan.warpPerspective(editing.imgData, editing.corners, { maxOut: 1600 });
+    filterPreview = DocScan.enhance(warped, previewMode);
+    drawEditor();
+  }
   handles.forEach(hEl => {
     hEl.addEventListener('pointerdown', ev => {
       ev.preventDefault(); hEl.setPointerCapture(ev.pointerId);
       const idx = +hEl.dataset.i;
+      filterPreview = null;
       const move = e2 => {
         const cr = canvas.getBoundingClientRect(), sr = stage.getBoundingClientRect();
         editing.corners[idx] = {
@@ -1376,17 +1596,27 @@ else global.ZConvert = ZConvert;
     b.onclick = () => {
       document.querySelectorAll('.modes button').forEach(x => x.classList.remove('on'));
       b.classList.add('on'); previewMode = b.dataset.mode;
+      if (b.dataset.mode === 'original') { filterPreview = null; drawEditor(); }
+      else showFilterPreview();
     };
   });
-  document.getElementById('btnAdd').onclick = () => {
-    if (!editing) return;
+  function addCurrentPage() {
+    if (!editing) return false;
     const warped = DocScan.warpPerspective(editing.imgData, editing.corners, { maxOut: 1800 });
     const enhanced = DocScan.enhance(warped, previewMode);
     const cnv = toCanvas(enhanced);
     const name = inpPageName.value.trim() || null;
     pages.push({ dataUrl: cnv.toDataURL('image/jpeg', 0.85), width: cnv.width, height: cnv.height, mode: previewMode, name: name });
-    editing = null; editor.classList.remove('open');
+    editing = null; filterPreview = null; editor.classList.remove('open');
     renderTray();
+    return true;
+  }
+  document.getElementById('btnAdd').onclick = () => addCurrentPage();
+  document.getElementById('btnAddNext').onclick = () => {
+    if (!addCurrentPage()) return;
+    // batch capture: straight back to the same source for the next page
+    if (lastCaptureSource === 'camera') openLiveCam();
+    else fileShoot.click();
   };
 
   /* ---------- tray ---------- */
@@ -1473,8 +1703,11 @@ else global.ZConvert = ZConvert;
   document.getElementById('btnImport').onclick = () => fileImport.click();
   async function onFile(inp) {
     if (!inp.files || !inp.files[0]) return;
-    const im = await loadImageFromFile(inp.files[0]);
-    openEditor(imageDataOf(im));
+    const f = inp.files[0];
+    const suggested = (f.name || '').replace(/\.[a-z0-9]+$/i, '');
+    const im = await loadImageFromFile(f);
+    lastCaptureSource = inp === fileShoot ? 'camera' : 'picker';
+    openEditor(imageDataOf(im), suggested);
     inp.value = '';
   }
   fileShoot.onchange = () => onFile(fileShoot);
@@ -1663,6 +1896,172 @@ else global.ZConvert = ZConvert;
     pages[placeIdx].dataUrl = c.toDataURL('image/jpeg', 0.9);
     sigPlace.classList.remove('open');
     renderTray();
+  };
+
+  /* ---------- live camera (torch + highest resolution) ---------- */
+  const camSheet = document.getElementById('camSheet');
+  const camVideo = document.getElementById('camVideo');
+  const camNote = document.getElementById('camNote');
+  const btnTorch = document.getElementById('btnTorch');
+  let camStream = null, camTrack = null, torchOn = false;
+  async function openLiveCam() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      camNote.textContent = '';
+      fileShoot.click();
+      return;
+    }
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment', width: { ideal: 3840 }, height: { ideal: 2160 } },
+        audio: false
+      });
+    } catch (e) {
+      camNote.textContent = '';
+      fileShoot.click();
+      return;
+    }
+    camTrack = camStream.getVideoTracks()[0];
+    camVideo.srcObject = camStream;
+    camSheet.classList.add('open');
+    torchOn = false;
+    btnTorch.style.display = 'none';
+    try {
+      const caps = camTrack.getCapabilities ? camTrack.getCapabilities() : null;
+      if (caps && caps.torch) {
+        btnTorch.style.display = '';
+        btnTorch.textContent = 'فلاش: مطفأ';
+      }
+      const st = camTrack.getSettings ? camTrack.getSettings() : {};
+      camNote.textContent = st.width ? ('الدقة: ' + st.width + '×' + st.height) : '';
+    } catch (e) { camNote.textContent = ''; }
+  }
+  function closeLiveCam() {
+    if (camStream) camStream.getTracks().forEach(t => t.stop());
+    camStream = null; camTrack = null;
+    camVideo.srcObject = null;
+    camSheet.classList.remove('open');
+  }
+  document.getElementById('btnLiveCam').onclick = openLiveCam;
+  document.getElementById('btnCamClose').onclick = closeLiveCam;
+  btnTorch.onclick = async () => {
+    if (!camTrack) return;
+    torchOn = !torchOn;
+    try {
+      await camTrack.applyConstraints({ advanced: [{ torch: torchOn }] });
+      btnTorch.textContent = 'فلاش: ' + (torchOn ? 'شغال' : 'مطفأ');
+    } catch (e) { torchOn = !torchOn; }
+  };
+  document.getElementById('btnSnap').onclick = async () => {
+    if (!camTrack) return;
+    let im = null;
+    try {
+      if (window.ImageCapture) {
+        const ic = new ImageCapture(camTrack);
+        im = await ic.takePhoto(); // full sensor resolution when supported
+      }
+    } catch (e) { im = null; }
+    if (!im) {
+      const c = document.createElement('canvas');
+      c.width = camVideo.videoWidth; c.height = camVideo.videoHeight;
+      c.getContext('2d').drawImage(camVideo, 0, 0);
+      im = c;
+    } else if (im instanceof Blob) {
+      im = await createImageBitmap(im);
+    }
+    if (!im) return;
+    const c2 = document.createElement('canvas');
+    c2.width = im.width; c2.height = im.height;
+    c2.getContext('2d').drawImage(im, 0, 0);
+    const imgd = c2.getContext('2d').getImageData(0, 0, c2.width, c2.height);
+    lastCaptureSource = 'camera';
+    closeLiveCam();
+    openEditor(imgd, '');
+  };
+
+  /* ---------- PDF -> images ---------- */
+  const pdfImgSheet = document.getElementById('pdfImgSheet');
+  const pdfImgGrid = document.getElementById('pdfImgGrid');
+  const pdfImgStatus = document.getElementById('pdfImgStatus');
+  document.getElementById('btnPdfImg').onclick = () => pdfImgSheet.classList.add('open');
+  document.getElementById('btnPdfImgClose').onclick = () => pdfImgSheet.classList.remove('open');
+  document.getElementById('btnPickPdfImg').onclick = () => document.getElementById('filePdfImg').click();
+  document.getElementById('filePdfImg').onchange = async function () {
+    const f = this.files && this.files[0];
+    this.value = '';
+    if (!f) return;
+    pdfImgGrid.innerHTML = '';
+    pdfImgStatus.textContent = 'جاري الاستخراج...';
+    try {
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      const images = ZConvert.extractPdfImages(bytes);
+      if (!images.length) {
+        pdfImgStatus.textContent = 'هالملف ما فيه صور قابلة للاستخراج. بيدعم ملفات PDF المصنوعة من صور (السكانرات وملفات Z.scan).';
+        return;
+      }
+      pdfImgStatus.textContent = images.length + ' صورة مستخرجة:';
+      images.forEach((im, i) => {
+        const blob = new Blob([im.jpeg], { type: 'image/jpeg' });
+        const url = URL.createObjectURL(blob);
+        const card = document.createElement('div'); card.className = 'page-card';
+        const img = document.createElement('img'); img.src = url;
+        const num = document.createElement('div'); num.className = 'num'; num.textContent = 'صفحة ' + (i + 1);
+        const ops = document.createElement('div'); ops.className = 'ops';
+        const dl = document.createElement('button'); dl.textContent = 'حفظ';
+        dl.onclick = () => {
+          const a = document.createElement('a');
+          a.href = url; a.download = 'page-' + (i + 1) + '.jpg'; a.click();
+        };
+        ops.append(dl); card.append(img, num, ops); pdfImgGrid.appendChild(card);
+      });
+    } catch (e) {
+      pdfImgStatus.textContent = 'تعذرت القراءة: ' + e.message;
+    }
+  };
+
+  /* ---------- PDF -> Word ---------- */
+  const pdfWordSheet = document.getElementById('pdfWordSheet');
+  const pdfWordGrid = document.getElementById('pdfWordGrid');
+  const pdfWordStatus = document.getElementById('pdfWordStatus');
+  const pdfWordInfo = document.getElementById('pdfWordInfo');
+  const btnWordDownload = document.getElementById('btnWordDownload');
+  let wordImages = null, wordBase = 'document';
+  document.getElementById('btnPdfWord').onclick = () => pdfWordSheet.classList.add('open');
+  document.getElementById('btnPdfWordClose').onclick = () => pdfWordSheet.classList.remove('open');
+  document.getElementById('btnPickPdfWord').onclick = () => document.getElementById('filePdfWord').click();
+  document.getElementById('filePdfWord').onchange = async function () {
+    const f = this.files && this.files[0];
+    this.value = '';
+    if (!f) return;
+    wordImages = null; btnWordDownload.disabled = true;
+    pdfWordGrid.innerHTML = ''; pdfWordInfo.textContent = '';
+    wordBase = (f.name || 'document').replace(/\.pdf$/i, '');
+    pdfWordStatus.textContent = 'جاري الاستخراج...';
+    try {
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      wordImages = ZConvert.extractPdfImages(bytes);
+      if (!wordImages.length) {
+        pdfWordStatus.textContent = 'هالملف ما فيه صور قابلة للاستخراج. تحويل ملفات PDF النصية لنص قابل للتحرير لسا مش مدعوم.';
+        wordImages = null;
+        return;
+      }
+      pdfWordStatus.textContent = '';
+      wordImages.forEach((im, i) => {
+        const card = document.createElement('div'); card.className = 'page-card';
+        const img = document.createElement('img'); img.src = URL.createObjectURL(new Blob([im.jpeg], { type: 'image/jpeg' }));
+        const num = document.createElement('div'); num.className = 'num'; num.textContent = 'صفحة ' + (i + 1);
+        card.append(img, num); pdfWordGrid.appendChild(card);
+      });
+      pdfWordInfo.textContent = wordImages.length + ' صفحة جاهزة';
+      btnWordDownload.disabled = false;
+    } catch (e) {
+      pdfWordStatus.textContent = 'تعذرت القراءة: ' + e.message;
+      wordImages = null;
+    }
+  };
+  btnWordDownload.onclick = () => {
+    if (!wordImages) return;
+    const docx = ZConvert.imagesToDocx(wordImages, wordBase);
+    downloadBlob(docx, wordBase + '.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
   };
 
   /* ---------- my documents (IndexedDB) ---------- */

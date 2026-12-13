@@ -1,5 +1,5 @@
 /* Z.scan service worker: cache-first offline for the hosted single-file app. */
-var CACHE = 'zscan-v1';
+var CACHE = 'zscan-v2';
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(CACHE)
