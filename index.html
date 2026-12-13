@@ -36,20 +36,49 @@
   header .privacy { margin-inline-start: auto; font-size: 11px; color: var(--muted); }
   main { max-width: 760px; margin: 0 auto; padding: 16px; }
   .capture-row { display: flex; gap: 10px; margin-bottom: 12px; }
-  .tools-row { display: flex; gap: 10px; margin-bottom: 16px; }
+  .tools-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+  @media (max-width: 560px) { .tools-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } #btnLib { grid-column: 1 / -1; } }
   .btn { border: none; border-radius: 14px; padding: 15px 10px; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; }
   .capture-row .btn { flex: 1; }
   .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: var(--ink); box-shadow: 0 4px 18px rgba(18,196,139,.35); }
   .btn-ghost { background: var(--glass2); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--brd); color: #eaf7f3; }
   .btn:disabled { opacity: .4; cursor: default; box-shadow: none; }
-  .tool-card { flex: 1; border-radius: 14px; padding: 14px 8px; font-size: 13.5px; font-weight: 600; color: #eaf7f3; cursor: pointer; font-family: inherit;
-    background: var(--glass2); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--brd); }
-  .tray { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+  .tool-card { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 12px; padding: 7px 4px;
+    font-family: inherit; font-size: 13px; font-weight: 700; color: var(--tool-fg); cursor: pointer;
+    background: var(--tool-bg); border: 1px solid var(--tool-border); }
+  #btnImgTool { --tool-fg: #ffe4c8; --tool-bg: #543122; --tool-border: #a86642; }
+  #btnDocTool { --tool-fg: #ffd9e0; --tool-bg: #512a36; --tool-border: #aa5e71; }
+  #btnPdfImg { --tool-fg: #c5ffeb; --tool-bg: #18463f; --tool-border: #4c9e89; }
+  #btnPdfWord { --tool-fg: #d7e8ff; --tool-bg: #243f64; --tool-border: #628fc9; }
+  #btnLib { --tool-fg: #ebddff; --tool-bg: #3c3058; --tool-border: #8b73b8; }
+  .tool-arrow { font-size: 18px; line-height: 1; }
+  .tool-card:focus-visible, .page-name:focus-visible, .page-card .ops button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+  .tray { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; }
+  .tray .page-card { min-width: 0; }
+  .tray .page-card img { height: 110px; }
+  .page-name { display: flex; align-items: center; gap: 6px; justify-content: space-between; min-height: 44px;
+    width: 100%; padding: 6px 8px; border: 0; background: #15313b; color: #fff; line-height: 1.35;
+    font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .page-name svg { flex: none; width: 15px; height: 15px; color: #8be2cd; }
+  .tray .page-card .ops { gap: 0; }
+  .tray .page-card .ops .move { flex: 1 1 50%; min-height: 44px; background: #234e62; color: #fff;
+    border-bottom: 1px solid var(--brd); font: 700 24px/1 system-ui, sans-serif; }
+  .tray .page-card .ops .move + .move { border-inline-start: 1px solid var(--brd); }
+  .tray .page-card .ops .move:disabled { background: #183540; color: #869fa7; cursor: default; }
+  .rename-dialog { width: min(370px, calc(100vw - 32px)); border: 1px solid #527181; border-radius: 16px;
+    padding: 18px; background: #173541; color: var(--text); }
+  .rename-dialog::backdrop { background: rgba(4, 12, 17, .73); }
+  .rename-dialog label { display: block; margin-bottom: 10px; font-weight: 700; }
+  .rename-dialog input { width: 100%; font-size: 16px; }
+  .rename-dialog input:focus { border-color: #8be2cd; }
+  .rename-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .rename-actions .btn { min-width: 78px; padding: 10px 14px; min-height: 44px; }
   .page-card { border-radius: 14px; overflow: hidden; position: relative;
     background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--brd); }
   .page-card img { width: 100%; height: 140px; object-fit: cover; display: block; background: rgba(255,255,255,.6); }
   .page-card .num { position: absolute; top: 6px; inset-inline-start: 6px; background: rgba(9,25,30,.75); backdrop-filter: blur(8px); color: #fff;
     font-size: 11px; border-radius: 10px; padding: 2px 8px; border: 1px solid var(--brd); max-width: 85%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .page-card .page-name .num { all: unset; unicode-bidi: isolate; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
   .page-card .ops { display: flex; border-top: 1px solid rgba(255,255,255,.14); flex-wrap: wrap; }
   .page-card .ops button { flex: 1 1 30%; border: none; background: none; padding: 6px 0; cursor: pointer; font-size: 12.5px; color: #cfe6de; font-family: inherit; }
   .page-card .ops button.del { color: #ff9d9d; }
@@ -134,10 +163,10 @@
     <input type="file" id="fileImport" accept="image/*" hidden>
   </div>
   <div class="tools-row">
-    <button class="tool-card" id="btnImgTool">تحويل صور إلى PDF</button>
-    <button class="tool-card" id="btnDocTool">تحويل Word إلى PDF</button>
-    <button class="tool-card" id="btnPdfImg">PDF إلى صور</button>
-    <button class="tool-card" id="btnPdfWord">PDF إلى Word</button>
+    <button class="tool-card" id="btnImgTool" aria-label="تحويل صور إلى PDF"><bdi>صور</bdi><span class="tool-arrow" aria-hidden="true">←</span><bdi>PDF</bdi></button>
+    <button class="tool-card" id="btnDocTool" aria-label="تحويل Word إلى PDF"><bdi>Word</bdi><span class="tool-arrow" aria-hidden="true">←</span><bdi>PDF</bdi></button>
+    <button class="tool-card" id="btnPdfImg" aria-label="تحويل PDF إلى صور"><bdi>PDF</bdi><span class="tool-arrow" aria-hidden="true">←</span><bdi>صور</bdi></button>
+    <button class="tool-card" id="btnPdfWord" aria-label="تحويل PDF إلى Word"><bdi>PDF</bdi><span class="tool-arrow" aria-hidden="true">←</span><bdi>Word</bdi></button>
     <button class="tool-card" id="btnLib">مستنداتي</button>
   </div>
   <div class="tray" id="tray"></div>
@@ -161,6 +190,17 @@
   <div>Z.scan - مسح وقص وتصدير محلياً. لا حاجة لتسجيل دخول.</div>
   <div style="margin-top:5px">تطوير <b>شركة الزعيم</b> - للتواصل: <a href="tel:0958494344" style="color:var(--accent);text-decoration:none;direction:ltr;display:inline-block">0958494344</a></div>
 </footer>
+
+<dialog id="renameDialog" class="rename-dialog" aria-labelledby="renameTitle">
+  <form id="renameForm">
+    <label id="renameTitle" for="renameInput">تغيير اسم الصفحة</label>
+    <input id="renameInput" type="text" dir="auto" required autofocus>
+    <div class="rename-actions">
+      <button type="button" id="renameCancel" class="btn btn-ghost">إلغاء</button>
+      <button type="submit" class="btn btn-primary">حفظ</button>
+    </div>
+  </form>
+</dialog>
 
 <div id="imgTool" class="sheet">
   <div class="sheet-head">تحويل صور إلى PDF<button class="close" id="btnImgClose">رجوع</button></div>
@@ -1620,19 +1660,72 @@ else global.ZConvert = ZConvert;
   };
 
   /* ---------- tray ---------- */
+  const renameDialog = document.getElementById('renameDialog');
+  const renameInput = document.getElementById('renameInput');
+  let renamePage = null, renameButton = null;
+  document.getElementById('renameCancel').onclick = () => renameDialog.close();
+  renameDialog.onclose = () => {
+    if (renameDialog.open) return;
+    if (renameButton && renameButton.isConnected) renameButton.focus({ preventScroll: true });
+    renamePage = renameButton = null;
+  };
+  renameInput.oninput = () => renameInput.setCustomValidity('');
+  document.getElementById('renameForm').onsubmit = (event) => {
+    event.preventDefault();
+    const name = renameInput.value.trim();
+    if (!name) {
+      renameInput.setCustomValidity('أدخل اسماً للصفحة.');
+      renameInput.reportValidity();
+      return;
+    }
+    if (renamePage && pages.includes(renamePage)) {
+      renamePage.name = name;
+      renameButton.querySelector('.num').textContent = name;
+      renameButton.setAttribute('aria-label', 'تغيير اسم الصفحة: ' + name);
+      renameButton.title = name;
+    }
+    renameDialog.close();
+  };
   function renderTray() {
     trayEl.innerHTML = '';
     const hasSig = !!localStorage.getItem('zscan_sig');
     pages.forEach((p, i) => {
       const card = document.createElement('div'); card.className = 'page-card';
       const img = document.createElement('img'); img.src = p.dataUrl;
-      const num = document.createElement('div'); num.className = 'num';
-      num.textContent = p.name ? p.name : 'صفحة ' + (i + 1);
+      img.alt = '';
+      const num = document.createElement('bdi'); num.className = 'num';
+      num.textContent = p.name || 'صفحة ' + (i + 1);
+      const nameButton = document.createElement('button'); nameButton.className = 'page-name';
+      nameButton.setAttribute('aria-label', 'تغيير اسم الصفحة: ' + num.textContent);
+      nameButton.title = num.textContent;
+      nameButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 16-1 5 5-1L21 7l-4-4zM14 6l4 4"/></svg>';
+      nameButton.prepend(num);
+      nameButton.onclick = () => {
+        renamePage = p;
+        renameButton = nameButton;
+        renameInput.setCustomValidity('');
+        renameInput.value = num.textContent;
+        renameDialog.showModal();
+        renameInput.select();
+      };
       const ops = document.createElement('div'); ops.className = 'ops';
-      const up = document.createElement('button'); up.textContent = '▲'; up.disabled = i === 0;
-      up.onclick = () => { [pages[i - 1], pages[i]] = [pages[i], pages[i - 1]]; renderTray(); };
-      const down = document.createElement('button'); down.textContent = '▼'; down.disabled = i === pages.length - 1;
-      down.onclick = () => { [pages[i + 1], pages[i]] = [pages[i], pages[i + 1]]; renderTray(); };
+      function moveButton(delta, arrow, label) {
+        const button = document.createElement('button');
+        button.className = 'move'; button.textContent = arrow; button.title = label;
+        button.setAttribute('aria-label', label);
+        const target = i + delta;
+        button.disabled = target < 0 || target >= pages.length;
+        button.onclick = () => {
+          [pages[target], pages[i]] = [pages[i], pages[target]];
+          renderTray();
+          const controls = trayEl.children[target].querySelectorAll('.move');
+          const same = delta < 0 ? controls[0] : controls[1];
+          (same.disabled ? trayEl.children[target].querySelector('.page-name') : same).focus({ preventScroll: true });
+        };
+        return button;
+      }
+      const up = moveButton(-1, '↑', 'تحريك الصفحة لأعلى');
+      const down = moveButton(1, '↓', 'تحريك الصفحة لأسفل');
       const rot = document.createElement('button'); rot.textContent = '⟳'; rot.title = 'تدوير';
       rot.onclick = async () => {
         const im = await loadImg(pages[i].dataUrl);
@@ -1661,7 +1754,7 @@ else global.ZConvert = ZConvert;
         ops.append(sigB);
       }
       ops.append(del);
-      card.append(img, num, ops);
+      card.append(img, nameButton, ops);
       trayEl.appendChild(card);
     });
     emptyEl.style.display = pages.length ? 'none' : 'block';
