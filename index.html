@@ -1573,12 +1573,23 @@ const ZTextExport = (() => {
   }
   const lines = text => text.replace(/\r\n?/g, '\n').split('\n');
   const rtl = text => /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/u.test(text);
+  const isArabic = /\p{Script=Arabic}/u;
   function word(pages) {
-    const text = pages.flatMap((page, i) => lines(page).map((line, j) => {
-      const bidi = rtl(line);
+    const text = pages.flatMap((page, i) => lines(page).map((raw, j) => {
+      // Keep logical-order Unicode. Only fold legacy presentation glyphs,
+      // leaving other text, digits, punctuation and bidi marks untouched.
+      const line = raw.replace(/[\uFB50-\uFDFF\uFE70-\uFEFC]/gu, c => c.normalize('NFKC'));
+      const firstLetter = line.match(/\p{L}/u);
+      const bidi = firstLetter && isArabic.test(firstLetter[0]);
+      const runs = line.split(/((?:\p{Script=Arabic}|\p{M}|[\u200C\u200D])+)/u).filter(Boolean).map(part => {
+        // Don't force RTL on Latin text, invoice IDs, or numeric-only runs.
+        const ar = [...part].some(c => /\p{L}/u.test(c) && isArabic.test(c));
+        const props = ar ? '<w:rPr><w:rtl/><w:lang w:bidi="ar-SY"/></w:rPr>' : '';
+        return '<w:r>' + props + '<w:t xml:space="preserve">' + xml(part) + '</w:t></w:r>';
+      }).join('');
       return '<w:p><w:pPr>' + (i && !j ? '<w:pageBreakBefore/>' : '') +
-        '<w:spacing w:after="75"/>' + (bidi ? '<w:bidi/><w:jc w:val="right"/>' : '') +
-        '</w:pPr><w:r><w:t xml:space="preserve">' + xml(line) + '</w:t></w:r></w:p>';
+        (bidi ? '<w:bidi/>' : '') + '<w:spacing w:after="75"/>' + (bidi ? '<w:jc w:val="start"/>' : '') +
+        '</w:pPr>' + runs + '</w:p>';
     })).join('');
     const main = 'word/document.xml';
     return zip([
