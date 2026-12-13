@@ -1,5 +1,5 @@
 /* Z.scan: static app shell and lazy cache for pinned, same-origin OCR assets. */
-var CACHE = 'zscan-v4-rtl';
+var CACHE = 'zscan-v042';
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return c.add('./index.html');

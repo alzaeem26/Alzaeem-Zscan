@@ -27,11 +27,20 @@
       linear-gradient(160deg, #0b2530 0%, #0e3a3f 48%, #12324a 100%);
     background-attachment: fixed;
   }
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(ellipse 46% 22% at 87% 20%, #68dfc258, transparent 99%),
+      radial-gradient(ellipse 48% 25% at 6% 46%, #ab87f050, transparent 98%),
+      radial-gradient(ellipse 64% 28% at 85% 72%, #33a9cf55, transparent 95%),
+      repeating-linear-gradient(122deg, transparent 0 73px, #c7f3ff0b 74px 75px, transparent 76px 132px);
+  }
   .glass { background: var(--glass); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); border: 1px solid var(--brd); }
   header { display: flex; align-items: center; gap: 10px; padding: 14px 18px;
     background: rgba(255,255,255,.07); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--brd); }
   header .logo { font-size: 22px; font-weight: 700; letter-spacing: .5px; }
   header .logo span { color: var(--accent); }
+  header .version { white-space: nowrap; font-variant-numeric: tabular-nums; color: #ccebe4; font-size: 11px; padding: 3px 6px; border: 1px solid var(--brd); border-radius: 7px; }
   header .badge { font-size: 11px; background: rgba(255,255,255,.14); border: 1px solid var(--brd); border-radius: 20px; padding: 3px 10px; }
   header .privacy { margin-inline-start: auto; font-size: 11px; color: var(--muted); }
   main { max-width: 760px; margin: 0 auto; padding: 16px; }
@@ -46,6 +55,16 @@
   .tool-card { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 12px; padding: 7px 4px;
     font-family: inherit; font-size: 13px; font-weight: 700; color: var(--tool-fg); cursor: pointer;
     background: var(--tool-bg); border: 1px solid var(--tool-border); }
+  @supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+    .tool-card { background: linear-gradient(148deg, #ffffff25, #ffffff04 66%), color-mix(in srgb, var(--tool-bg) 69%, transparent);
+      backdrop-filter: blur(15px) saturate(130%); -webkit-backdrop-filter: blur(15px) saturate(130%); }
+  }
+  .tool-card, .btn-ghost, .page-card, .lib-row, .ocr-result {
+    box-shadow: inset 0 1px 0 #ffffff36, inset 0 -1px 0 #08172133, 0 4px 10px #07151d24; }
+  .tray .page-card, .lib-row, .ocr-result { background: linear-gradient(145deg, #e6faff25, #e6faff08 68%);
+    backdrop-filter: blur(15px) saturate(130%); -webkit-backdrop-filter: blur(15px) saturate(130%); }
+  header, .sheet-head { background: linear-gradient(135deg, #d2fffa24, #c4efff0b); }
+  .sheet-head { backdrop-filter: blur(15px) saturate(130%); -webkit-backdrop-filter: blur(15px) saturate(130%); }
   #btnImgTool { --tool-fg: #ffe4c8; --tool-bg: #543122; --tool-border: #a86642; }
   #btnDocTool { --tool-fg: #ffd9e0; --tool-bg: #512a36; --tool-border: #aa5e71; }
   #btnPdfImg { --tool-fg: #c5ffeb; --tool-bg: #18463f; --tool-border: #4c9e89; }
@@ -58,14 +77,29 @@
   .tray .page-card { min-width: 0; }
   .tray .page-card img { height: 110px; }
   .page-name { display: flex; align-items: center; gap: 6px; justify-content: space-between; min-height: 44px;
-    width: 100%; padding: 6px 8px; border: 0; background: #15313b; color: #fff; line-height: 1.35;
+    width: 100%; padding: 6px 8px; border: 0; background: #102f3c69; color: #fff; line-height: 1.35;
     font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
   .page-name svg { flex: none; width: 15px; height: 15px; color: #8be2cd; }
-  .tray .page-card .ops { gap: 0; }
-  .tray .page-card .ops .move { flex: 1 1 50%; min-height: 44px; background: #234e62; color: #fff;
-    border-bottom: 1px solid var(--brd); font: 700 24px/1 system-ui, sans-serif; }
-  .tray .page-card .ops .move + .move { border-inline-start: 1px solid var(--brd); }
-  .tray .page-card .ops .move:disabled { background: #183540; color: #869fa7; cursor: default; }
+  .tray-photo { position: relative; }
+  .page-open { display: block; width: 100%; padding: 0; border: 0; background: transparent; position: relative; cursor: zoom-in; }
+  .page-open:focus-visible, .move:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+  .page-open svg { position: absolute; bottom: 5px; left: 5px; border-radius: 6px; padding: 4px; width: 23px; height: 23px; color: #fff; background: #0a2634d9; }
+  .tray-moves { position: absolute; top: 4px; right: 4px; display: grid; gap: 2px; pointer-events: none; }
+  .tray-moves .move { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border: 0; padding: 0;
+    background: transparent; color: #fff; font: 700 21px/1 system-ui, sans-serif; cursor: pointer; pointer-events: auto; }
+  .tray-moves .move span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; border: 1px solid #a9c9d6; background: #0b3146ed; }
+  .tray-moves .move:disabled { pointer-events: none; }
+  .tray-moves .move:disabled span { color: #d0dae1; background: #192e389c; border-color: #d0dae18c; }
+  .tray .page-card .ops button { min-height: 30px; }
+  .page-preview { width: min(900px, calc(100% - 16px)); max-width: none; height: min(90dvh, 1050px); max-height: calc(100% - 16px);
+    padding: 0; overflow: hidden; color: var(--text); background: #0b2633; border: 1px solid #527181; border-radius: 15px; }
+  .page-preview[open] { display: flex; flex-direction: column; }
+  .page-preview::backdrop { background: #030b11d9; }
+  .page-preview-top { padding: 9px 12px; gap: 10px; flex: none; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--brd); }
+  .page-preview-top h2 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+  .page-preview-top .btn { min-height: 44px; padding: 8px 12px; }
+  .page-preview-stage { min-height: 0; flex: 1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 8px; overflow: hidden; }
+  #pagePreviewImg { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
   .rename-dialog { width: min(370px, calc(100vw - 32px)); border: 1px solid #527181; border-radius: 16px;
     padding: 18px; background: #173541; color: var(--text); }
   .rename-dialog::backdrop { background: rgba(4, 12, 17, .73); }
@@ -93,6 +127,8 @@
   input[type=text]::placeholder { color: var(--muted); }
   select option { color: #123; }
   footer { text-align: center; font-size: 11px; color: var(--muted); padding: 14px; }
+  footer .contact { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 10px; margin-top: 5px; }
+  footer a { color: var(--accent); font-weight: 700; text-underline-offset: 2px; }
   /* editor overlay */
   #editor { position: fixed; inset: 0; display: none; flex-direction: column; z-index: 20;
     background: rgba(8,18,22,.72); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
@@ -164,12 +200,42 @@
   .lib-row .meta .dt { font-size: 11.5px; color: var(--muted); }
   .lib-row button { border: 1px solid var(--brd); background: rgba(255,255,255,.12); color: #eaf7f3; border-radius: 10px; padding: 8px 12px; font-size: 13px; cursor: pointer; font-family: inherit; }
   .lib-row button.del { color: #ff9d9d; }
+  #themeToggle { flex: none; min-height: 40px; min-width: 48px; padding: 5px 8px; font-size: 12px; border-radius: 10px; }
+  header { gap: 7px; }
+  .select-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .select-bar[hidden], .select-count[hidden] { display: none; }
+  .select-bar .btn { padding: 7px 10px; min-height: 38px; font-size: 13px; }
+  .select-bar [aria-pressed="true"] { background: #166250; color: #fff; }
+  .select-count { margin-inline-start: auto; font-size: 12px; color: var(--muted); }
+  .select-box { position: absolute; z-index: 1; top: 3px; left: 3px; display: grid; place-items: center; width: 44px; height: 44px;
+    border-radius: 9px; background: #0b3146ed; color: #fff; cursor: pointer; }
+  .select-box input { width: 19px; height: 19px; accent-color: #08785e; cursor: pointer; }
+  .tray .is-selected { outline: 2px solid #34dfba; outline-offset: -2px; }
+  .tray .is-selected .page-name { background: #174e49; }
+  html[data-theme="day"] { color-scheme: light; --text: #102e3b; --muted: #335560; --brd: #3a637551; --glass: #ffffff65; --glass2: #ffffff8a; --accent: #087858; --accent2: #0e7490; --ink: #fff; }
+  html[data-theme="day"] body, html[data-theme="day"] .sheet {
+    background: radial-gradient(ellipse at 80% 8%, #aff0db, transparent 60%), radial-gradient(ellipse at 5% 65%, #d7d0fd, transparent 56%), linear-gradient(155deg, #e5f7f5, #d3eaf9); }
+  html[data-theme="day"] body::before { opacity: .48; }
+  html[data-theme="day"] :is(header,.sheet-head,.export-bar,.sheet-bar,.editor-bar) { background: #f0fffcaa; }
+  html[data-theme="day"] :is(.btn-ghost,.close,.page-name,.ops button,.modes button,.lib-row button,.ocr-inputs button) { color: #183746; background: #ffffff44; }
+  html[data-theme="day"] :is(.ops button.del,.lib-row button.del,.ocr-inputs button) { color: #832939; }
+  html[data-theme="day"] .tool-card { color: #152f3c; background: linear-gradient(145deg,#fffffff0,#ffffff2a),color-mix(in srgb,var(--tool-bg) 24%,#eaf9ff); }
+  html[data-theme="day"] :is(.tray .page-card,.lib-row,.ocr-result) { background: linear-gradient(145deg,#ffffffe0,#ffffff44); }
+  html[data-theme="day"] :is(.page-preview,.rename-dialog) { background: #effcfa; }
+  html[data-theme="day"] :is(.page-name svg,header .version) { color: #186653; }
+  html[data-theme="day"] :is(.hint,.ocr-review) { color: #5e4700; background: #f8fffcbb; }
+  html[data-theme="day"] .ocr-result textarea { background: #f3fcff; }
+  html[data-theme="day"] .tray .is-selected .page-name { background: #c4f8e9; }
+  html[data-theme="day"] .tray .is-selected { outline-color: #087858; }
+  html[data-theme="day"] :is(.tool-card,.page-name,.page-card .ops button):focus-visible { outline-color: #082f46; }
 </style>
 </head>
 <body>
 <header>
   <div class="logo">Z<span>.</span>scan</div>
+  <bdi id="appVersion" class="version" aria-label="الإصدار 0.4.2">v0.4.2</bdi>
   <div class="privacy">المعالجة كاملة على جهازك، لا يُرفع أي مستند</div>
+  <button class="btn btn-ghost" id="themeToggle" type="button" aria-label="الوضع النهاري" aria-pressed="false">نهاري</button>
 </header>
 <main>
   <div class="capture-row">
@@ -187,6 +253,12 @@
     <button class="tool-card" id="btnOCR">استخراج النص</button>
     <button class="tool-card" id="btnLib">مستنداتي</button>
   </div>
+  <div id="selectionBar" class="select-bar" hidden>
+    <button id="selectMode" class="btn btn-ghost" aria-pressed="false">تحديد صفحات</button>
+    <button id="selectAll" class="btn btn-ghost" hidden>تحديد الكل</button>
+    <span id="selectCount" class="select-count" role="status" hidden></span>
+  </div>
+  <span hidden id="pagePreviewVerb">معاينة</span>
   <div class="tray" id="tray"></div>
   <div class="empty" id="emptyState">صوّر مستنداً أو استورد صورة للبدء.<br>يمكنك تسمية كل صفحة عند التصوير وتجميعها في ملف PDF واحد.</div>
 </main>
@@ -206,8 +278,13 @@
 </div>
 <footer>
   <div>Z.scan - مسح وقص وتصدير محلياً. لا حاجة لتسجيل دخول.</div>
-  <div style="margin-top:5px">تطوير <b>شركة الزعيم</b> - للتواصل: <a href="tel:0958494344" style="color:var(--accent);text-decoration:none;direction:ltr;display:inline-block">0958494344</a></div>
+  <div class="contact"><span>تطوير <b>شركة الزعيم</b></span><span>هاتف: <a href="tel:0958494344" dir="ltr">0958494344</a></span><span>تلغرام: <a href="https://t.me/Hu_Xu" dir="ltr" target="_blank" rel="noopener noreferrer">@Hu_Xu</a></span></div>
 </footer>
+
+<dialog id="pagePreview" class="page-preview" aria-labelledby="pagePreviewTitle">
+  <div class="page-preview-top"><h2 id="pagePreviewTitle" dir="auto"></h2><button id="pagePreviewClose" class="btn btn-ghost" autofocus>إغلاق</button></div>
+  <div class="page-preview-stage"><img id="pagePreviewImg" alt=""></div>
+</dialog>
 
 <dialog id="renameDialog" class="rename-dialog" aria-labelledby="renameTitle">
   <form id="renameForm">
@@ -1632,6 +1709,32 @@ const ZTextExport = (() => {
 <script>
 (function () {
   const pages = [];
+  const selectedPages = new Set();
+  let selectionActive = false;
+  const selectMode = document.getElementById('selectMode');
+  const selectAll = document.getElementById('selectAll');
+  const selectCount = document.getElementById('selectCount');
+  const selectionBar = document.getElementById('selectionBar');
+  const themeToggle = document.getElementById('themeToggle');
+  function applyTheme(day) {
+    document.documentElement.dataset.theme = day ? 'day' : 'night';
+    themeToggle.setAttribute('aria-pressed', String(day));
+    themeToggle.textContent = day ? 'ليلي' : 'نهاري';
+    document.querySelector('meta[name=theme-color]').content = day ? '#e5f7f5' : '#0b2530';
+  }
+  try { applyTheme(localStorage.getItem('zscan_theme') === 'day'); } catch (_) { applyTheme(false); }
+  themeToggle.onclick = () => {
+    const day = document.documentElement.dataset.theme !== 'day';
+    applyTheme(day);
+    try { localStorage.setItem('zscan_theme', day ? 'day' : 'night'); } catch (_) {}
+  };
+  function actionPages() { return selectionActive ? pages.filter(p => selectedPages.has(p)) : pages.slice(); }
+  selectMode.onclick = () => { selectionActive = !selectionActive; selectedPages.clear(); renderTray(); };
+  selectAll.onclick = () => {
+    if (actionPages().length === pages.length) selectedPages.clear();
+    else pages.forEach(p => selectedPages.add(p));
+    renderTray();
+  };
   const trayEl = document.getElementById('tray');
   const emptyEl = document.getElementById('emptyState');
   const countEl = document.getElementById('countLabel');
@@ -1818,6 +1921,20 @@ const ZTextExport = (() => {
     }
     renameDialog.close();
   };
+  const pagePreview = document.getElementById('pagePreview');
+  const pagePreviewImg = document.getElementById('pagePreviewImg');
+  const pagePreviewTitle = document.getElementById('pagePreviewTitle');
+  let pagePreviewTrigger = null;
+  document.getElementById('pagePreviewClose').onclick = () => pagePreview.close();
+  pagePreview.addEventListener('click', event => { if (event.target === pagePreview) { const r = pagePreview.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX >= r.right || event.clientY < r.top || event.clientY >= r.bottom) pagePreview.close();
+  } });
+  pagePreview.onclose = () => {
+    if (pagePreview.open) return;
+    pagePreviewImg.removeAttribute('src');
+    if (pagePreviewTrigger && pagePreviewTrigger.isConnected) pagePreviewTrigger.focus({ preventScroll: true });
+    pagePreviewTrigger = null;
+  };
   function renderTray() {
     trayEl.innerHTML = '';
     const hasSig = !!localStorage.getItem('zscan_sig');
@@ -1827,6 +1944,19 @@ const ZTextExport = (() => {
       img.alt = '';
       const num = document.createElement('bdi'); num.className = 'num';
       num.textContent = p.name || 'صفحة ' + (i + 1);
+      const photo = document.createElement('div'); photo.className = 'tray-photo';
+      const open = document.createElement('button'); open.className = 'page-open';
+      // Derive the accessible name and preview title from the current label after a rename.
+      num.id = 'tray-page-name-' + i;
+      open.setAttribute('aria-labelledby', 'pagePreviewVerb ' + num.id);
+      open.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg>';
+      open.prepend(img);
+      open.onclick = () => {
+        pagePreviewTrigger = open;
+        pagePreviewTitle.textContent = num.textContent;
+        pagePreviewImg.src = p.dataUrl;
+        pagePreview.showModal();
+      };
       const nameButton = document.createElement('button'); nameButton.className = 'page-name';
       nameButton.setAttribute('aria-label', 'تغيير اسم الصفحة: ' + num.textContent);
       nameButton.title = num.textContent;
@@ -1843,7 +1973,8 @@ const ZTextExport = (() => {
       const ops = document.createElement('div'); ops.className = 'ops';
       function moveButton(delta, arrow, label) {
         const button = document.createElement('button');
-        button.className = 'move'; button.textContent = arrow; button.title = label;
+        button.className = 'move'; button.title = label;
+        const icon = document.createElement('span'); icon.textContent = arrow; icon.setAttribute('aria-hidden','true'); button.append(icon);
         button.setAttribute('aria-label', label);
         const target = i + delta;
         button.disabled = target < 0 || target >= pages.length;
@@ -1878,25 +2009,59 @@ const ZTextExport = (() => {
         a.click();
       };
       const del = document.createElement('button'); del.textContent = 'حذف'; del.className = 'del';
-      del.onclick = () => { pages.splice(i, 1); renderTray(); };
-      ops.append(up, down, rot, saveJpg);
+      del.onclick = () => { selectedPages.delete(p); pages.splice(i, 1); renderTray(); };
+      const moves = document.createElement('div'); moves.className = 'tray-moves';
+      moves.append(up, down);
+      photo.append(open, moves);
+      if (selectionActive) {
+        const label = document.createElement('label'); label.className = 'select-box';
+        const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.checked = selectedPages.has(p);
+        checkbox.setAttribute('aria-label', 'تحديد ' + num.textContent);
+        checkbox.onchange = () => {
+          if (checkbox.checked) selectedPages.add(p); else selectedPages.delete(p);
+          card.classList.toggle('is-selected', checkbox.checked); updateSelection();
+        };
+        card.classList.toggle('is-selected', checkbox.checked);
+        label.append(checkbox); photo.append(label);
+      }
+      ops.append(rot, saveJpg);
       if (hasSig) {
         const sigB = document.createElement('button'); sigB.textContent = 'توقيع';
         sigB.onclick = () => openSigPlace(i);
         ops.append(sigB);
       }
       ops.append(del);
-      card.append(img, nameButton, ops);
+      card.append(photo, nameButton, ops);
       trayEl.appendChild(card);
     });
     emptyEl.style.display = pages.length ? 'none' : 'block';
     countEl.textContent = pages.length ? pages.length + ' صفحة جاهزة' : 'لا صفحات بعد';
-    btnExport.disabled = btnClear.disabled = btnShare.disabled = btnSaveDoc.disabled = pages.length === 0;
+    updateSelection();
   }
-  btnClear.onclick = () => { pages.length = 0; renderTray(); };
-
-  function exportName() {
-    const named = pages.find(p => p.name);
+  function updateSelection() {
+    if (!pages.length) { selectionActive = false; selectedPages.clear(); }
+    const n = actionPages().length;
+    selectionBar.hidden = !pages.length; selectAll.hidden = selectCount.hidden = !selectionActive;
+    selectMode.textContent = selectionActive ? 'إنهاء التحديد' : 'تحديد صفحات';
+    selectMode.setAttribute('aria-pressed', String(selectionActive));
+    selectAll.textContent = n === pages.length ? 'إلغاء تحديد الكل' : 'تحديد الكل';
+    selectCount.textContent = n ? 'المحدد: ' + n + ' من ' + pages.length : 'اختر الصفحات المطلوبة';
+    btnExport.disabled = btnClear.disabled = btnShare.disabled = btnSaveDoc.disabled = !n;
+    btnClear.textContent = selectionActive ? 'حذف المحدد' : 'مسح الكل';
+    btnSaveDoc.textContent = selectionActive ? 'حفظ المحدد' : 'حفظ';
+    btnShare.textContent = selectionActive ? 'مشاركة المحدد' : 'مشاركة';
+    btnExport.textContent = selectionActive ? 'تصدير المحدد PDF' : 'تصدير PDF';
+  }
+  btnClear.onclick = () => {
+    if (selectionActive) {
+      const n = actionPages().length;
+      if (!n || !window.confirm('حذف الصفحات المحددة (' + n + ')؟')) return;
+      for (let i = pages.length - 1; i >= 0; i--) if (selectedPages.has(pages[i])) pages.splice(i, 1);
+    } else pages.length = 0;
+    selectedPages.clear(); renderTray();
+  };
+  function exportName(items = actionPages()) {
+    const named = items.find(p => p.name);
     return (named && named.name) || 'Z.scan-' + new Date().toISOString().slice(0, 10);
   }
   function sizeOpts() {
@@ -1906,14 +2071,15 @@ const ZTextExport = (() => {
     if (v === 'original') return { fit: true };
     return {};
   }
-  function buildCurrentPdf() {
-    const pdfPages = pages.map(p => ({ jpeg: dataUrlBytes(p.dataUrl), width: p.width, height: p.height }));
+  function buildCurrentPdf(items = actionPages()) {
+    const pdfPages = items.map(p => ({ jpeg: dataUrlBytes(p.dataUrl), width: p.width, height: p.height }));
     return DocScanPDF.buildPDF(pdfPages, sizeOpts());
   }
-  btnExport.onclick = () => downloadBlob(buildCurrentPdf(), exportName() + '.pdf');
+  btnExport.onclick = () => { const items = actionPages(); if (items.length) downloadBlob(buildCurrentPdf(items), exportName(items) + '.pdf'); };
   btnShare.onclick = async () => {
-    const bytes = buildCurrentPdf();
-    const name = exportName() + '.pdf';
+    const items = actionPages(); if (!items.length) return;
+    const bytes = buildCurrentPdf(items);
+    const name = exportName(items) + '.pdf';
     const file = new File([bytes], name, { type: 'application/pdf' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: 'Z.scan' }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -2357,7 +2523,8 @@ const ZTextExport = (() => {
   const saveSheet = document.getElementById('saveSheet');
   const inpDocName = document.getElementById('inpDocName');
   const saveStatus = document.getElementById('saveStatus');
-  btnSaveDoc.onclick = () => { inpDocName.value = exportName(); saveStatus.textContent = ''; saveSheet.classList.add('open'); };
+  let saveItems = [];
+  btnSaveDoc.onclick = () => { saveItems = actionPages(); if (!saveItems.length) return; inpDocName.value = exportName(saveItems); saveStatus.textContent = ''; saveSheet.classList.add('open'); };
   document.getElementById('btnSaveClose').onclick = () => saveSheet.classList.remove('open');
   /* ---------- offline printed text OCR ---------- */
   const ocrEl = id => document.getElementById(id);
@@ -2373,7 +2540,8 @@ const ZTextExport = (() => {
     const texts = [...ocrResults.querySelectorAll('textarea')];
     const hasText = texts.some(t => t.value.trim());
     ocrEl('btnOCRPick').disabled = busy || !ocrSupported;
-    ocrEl('btnOCRTray').disabled = busy || !ocrSupported || !pages.length;
+    ocrEl('btnOCRTray').disabled = busy || !ocrSupported || !actionPages().length;
+    ocrEl('btnOCRTray').textContent = selectionActive ? 'استخدام الصفحات المحددة' : 'استخدام صفحات المسح';
     ocrEl('ocrLang').disabled = busy;
     ocrRun.disabled = busy || !ocrSupported || !ocrItems.length;
     ocrEl('btnOCRStop').hidden = !busy;
@@ -2416,7 +2584,7 @@ const ZTextExport = (() => {
     if (this.files.length) setOCRItems([...this.files].map(f => ({ name: f.name, file: f })));
     this.value = '';
   };
-  ocrEl('btnOCRTray').onclick = () => setOCRItems(pages.map((p,i) => ({ name: p.name || 'صفحة ' + (i + 1), data: p.dataUrl })));
+  ocrEl('btnOCRTray').onclick = () => setOCRItems(actionPages().map((p,i) => ({ name: p.name || 'صفحة ' + (i + 1), data: p.dataUrl })));
   function loadOCREngine() {
     if (window.Tesseract) return Promise.resolve(window.Tesseract);
     if (!ocrLoad) ocrLoad = new Promise((resolve, reject) => {
@@ -2547,10 +2715,11 @@ const ZTextExport = (() => {
   }
 
   document.getElementById('btnSaveConfirm').onclick = async () => {
-    const name = inpDocName.value.trim() || exportName();
+    const items = saveItems; if (!items.length) return;
+    const name = inpDocName.value.trim() || exportName(items);
     try {
-      const bytes = buildCurrentPdf();
-      await idbPut({ name: name, ts: Date.now(), pages: pages.length, size: bytes.length, bytes: bytes.buffer });
+      const bytes = buildCurrentPdf(items);
+      await idbPut({ name: name, ts: Date.now(), pages: items.length, size: bytes.length, bytes: bytes.buffer });
       saveStatus.textContent = 'حُفظ «' + name + '»';
       setTimeout(() => saveSheet.classList.remove('open'), 600);
     } catch (e) {
