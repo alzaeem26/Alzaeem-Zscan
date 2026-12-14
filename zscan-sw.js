@@ -1,7 +1,7 @@
 /* Z.scan: fresh online navigation, offline shell and pinned OCR assets. */
-const VERSION = 'v0.4.21';
-const CACHE = 'zscan-v0421';
-const PRIOR_OCR_CACHES = ['zscan-v0420', 'zscan-v0419', 'zscan-v0418', 'zscan-v0414', 'zscan-v0413', 'zscan-v0412', 'zscan-v048'];
+const VERSION = 'v0.4.22';
+const CACHE = 'zscan-v0422';
+const PRIOR_OCR_CACHES = ['zscan-v0421', 'zscan-v0420', 'zscan-v0419', 'zscan-v0418', 'zscan-v0414', 'zscan-v0413', 'zscan-v0412', 'zscan-v048'];
 const ROOT = new URL(self.registration.scope);
 const INSTALL_FILES = ['manifest.webmanifest','zscan-icon-192.png','zscan-icon-512.png'].map(file => new URL(file,ROOT).href);
 const SHELL = new URL('index.html', ROOT).href;
@@ -70,8 +70,13 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || url.origin !== ROOT.origin) return;
   if (request.mode === 'navigate' && (url.pathname === ROOT.pathname || url.pathname === new URL(SHELL).pathname)) {
     event.respondWith(appShell(request));
-  } else if (INSTALL_FILES.includes(url.href)) {
-    event.respondWith(caches.open(CACHE).then(async cache => (await cache.match(request)) || fetch(request)));
+  } else if (url.pathname.startsWith(new URL('pdf-engine/',ROOT).pathname) || INSTALL_FILES.includes(url.href)) {
+    event.respondWith(caches.open(CACHE).then(async cache => {
+      const hit = await cache.match(request); if (hit) return hit;
+      const response = await fetch(request);
+      if (response.ok) try { await cache.put(request,response.clone()); } catch (_) {}
+      return response;
+    }));
   } else if (url.pathname.startsWith(ROOT.pathname) && /^ocr\/[\w.-]+$/.test(url.pathname.slice(ROOT.pathname.length))) {
     event.respondWith(ocrAsset(request));
   }
