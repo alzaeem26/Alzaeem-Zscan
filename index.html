@@ -211,7 +211,7 @@
   #sigPlaceImg { display: block; max-width: 92vw; max-height: 70vh; border-radius: 6px; box-shadow: 0 8px 40px rgba(0,0,0,.45); }
   #sigDrag { position: absolute; touch-action: none; cursor: grab; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
   /* library */
-  .lib-row { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; margin-bottom: 10px;
+  .lib-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; margin-bottom: 10px;
     background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--brd); }
   .lib-row .meta { flex: 1; min-width: 0; }
   .lib-row .meta .nm { font-weight: 700; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -259,12 +259,36 @@
   html[data-theme="day"] .tray .is-selected .page-name { background: #c4f8e9; }
   html[data-theme="day"] .tray .is-selected { outline-color: #087858; }
   html[data-theme="day"] :is(.tool-card,.page-name,.page-card .ops button):focus-visible { outline-color: #082f46; }
+  .lib-preview-body { padding:12px; overflow:auto; min-height:0; flex:1; }
+  .lib-preview-body figure { margin:0 auto 14px; max-width:740px; text-align:center; }
+  .lib-preview-body img { display:block; width:100%; height:auto; margin:0 auto 6px; background:white; }
+  .select-photo-text {width:100%;min-height:44px;padding:6px 4px;border-radius:0;font-size:13px}
+  .photo-selection { margin-top:10px; }
+  .photo-selection summary { cursor:pointer; padding:10px 3px; }
+  .photo-scroll { overflow:auto; max-height:58vh; background:#fff; border-radius:8px; }
+  .photo-stage { position:relative; min-width:500px; }
+  .photo-stage img { width:100%; height:auto; display:block; }
+  .photo-word { position:absolute; background:#15c9ff23; border:1px solid #09679388; padding:0; cursor:pointer; }
+  .photo-word[aria-pressed=true] { background:#ffcb45a6; border-color:#6f4b02; }
+  .photo-word:focus-visible { outline:2px solid #273400; }
+  .photo-selected { display:block; white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; margin:8px 0; min-height:1.4em; }
+  .photo-selection .btn { margin-inline-end:6px; }
+  #camVideo, #camFrame { display:block; width:100%; height:auto; background:#000; }
+  #camStage { position:relative; width:100%; max-width:560px; flex:none; overflow:hidden; border-radius:14px; border:1px solid var(--brd); background:#000; direction:ltr; }
+  #camStage [hidden] { display:none; }
+  #camHighlights { position:absolute; inset:0; pointer-events:none; }
+  #camHighlights .photo-word { pointer-events:auto; touch-action:manipulation; }
+  #camFreeze { width:100%; max-width:560px; }
+  #camFreeze .photo-selection { margin:0 0 12px; }
+  #camFreeze .photo-selection p:empty { display:none; }
+  #camSheet .sheet-body { overflow-anchor:none; }
+  .cam-freeze-back { margin-top:8px; }
 </style>
 </head>
 <body>
 <header>
   <div class="header-brand"><img class="brand-mark" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAApJElEQVR42r19eaxk51XnOef7bi2v3tavu93tXtxub23HjmObOItx4nQCBOIwTCIlA4IZQEQaMTMaRWKkmdGMBAMaFkEk0AwIASIDyrAMEEhCiOOAHduJEwcntuNgJ97tdi/u/a1Vde/3nd/8cb7v3ltv6baNoFIp365Xr+rW7571d5bH2677l8yOxBELizQHnO8izELMxELExMzMxEzERETE6b+A/Sf/DwQlAFDKd0BJlaDQSFDSCETSCFXSCI2EkA40QgNpRIykIT2DSCAi+6D2bfIZYN2PsNXrN/kh2kdM5JmFRCbRcVQ/mTEi5gQTMaWDFjoTnwcGCAAJQRlMKgYTI4KYQEwEJRIiTe8HAhOgjhj5LsQgAZEQQKwEJtILQUPYGoyNONLFgCYQPLHbDJ0JOcoHNTTMCSmiDQgRABhMShBAiZWVDTcmJhCIDSMWgEAKZoDt0eVjl58RFoCEoRPCcUEwLiAa+RB0EcDATJ7Evv8EOumZWogyQFmIDCya1DIkCQKYAIBQSxBDmMCsBGEy2aEkR8wESaJHJke1yLA0j2QniUaXiVvfCheB6yI/3PyfAHnihEUSkwl0XH4y69rmQjQplI34AGACEzMrA0xEDAYRawKFCSCwNoJjypVFBmBJYuUo6Z2qodMAtQk6eP2aNfmEt29e25oWIo4kHzQmKQOU0OH1KgZiMmiy+IChTMJs3yKpVTYp2eIkVWJgQnDA4shepgAJkyQPkD6YYeZr4mvhH6VZaEw3U5Kgybu4JEHiONujdUK03pG1LyWE0DJAUKZoIsXChhExkZj4OBMisl+sbTM7ZiJHAEjBcMRgdmRSZlgzakUDEWDnsbXsvBrNwjp04UmYhUm4EZ9ssxM6pmsTfo2z16fsztL7cXbwLQky5Jga8TGHVXurrFwiNUwsIAYUrMIMEoCzKGVXYO/MnJBhIgD8Km3OxW18+ncjQTx5UMsOr7NHvM7lN6fEyUWZha4DHyGJ0EjMECZlYgbbIxEnRQOniw8iFgKIYrJyECEIKZMy7NeVASWAFADAar4B0NqR/mM0q/2C9SrGImZ68j/b6LhJITKkiFmIUAWtqhhVk34RSJUQoUopGox1ZEgaEFvRoAZ7BoiMQKqkkRHtFwmRoWSvtGdigEYAgCIqQRUpXCCCCDvnRQx4vA7Nar/A21fM1rclRA1Mbn2UlIVInISI4Tg64e2zU5cuDHbM9eamOh0vwoACiFCFKqCqahjZAewxRmiERtWoKYBOgbXmgDu9MoXa9ovB3ifGgBjTYQyj0Xh1ZW1xcWlxaWm4NiSiovDMAuC1alYDUFKT9J15va5tFiURi3MugpaGcftc/+037Di0f2HboKvAuAyjKoQQ80VVIAFE6TEif+eUc6hqk3w0r0xKBCVSqBKZbMIONJTlaOhEAGi0j1NTdyjG49GZM+deOnL02PFXxuW4UxTMJk2vVrNaADWBX8uFt2BKPl7qfM0551bGcbrf/eA7rrjh4I4y6Mnzw6eOLYUYKbmX2gYhfXNoTriUEBNSWsuXaZPFB7HGhRqMYAaOCSIcyrEQ3XT7u574+4cWT59iovRWyfzBOdmxY/vuXZcsr6w88+wLzz//oqoWRbFelHDhGCkZ6RTyTbinDTDZgYgjcYvDeOu1u9/3loPDcfzO0aVxFb0T51zHiVloQEnZHBmxGaX0/UhS6koWcTNb3M1KYAEigxlKYJAwAVCmfDpMzrtYlYN+7/D73z+YnX30S/f7okAMarE51CLtGDWEIQDv/Y1vvO7AZXsf++YTp06d7nY7DUZ4FU6NyU3tf7NZYq71SHJqlg9YHIkT55VlFPDhdx2648b933558fj5kffOe1+HRea328GsnVDzWF9lpOglOx6yyBFsGQczMZhZhEXEOfHed7uq2LZ94fD737//mkMPfeELR5592nuvUTVJXzLcKZJkVtXxeNztdg5efhmAV1455Zx7FZqFSRtE3FyjlFtJy3IzMbOIElcRH3nfG3fMTn31qZPdouh1C1jqwIwU/ZuNYBBbiALm9E+iGj77rXQHM1jteebk5+0lzMzMwuzEFT6EsOfAge8+/E6enj91/MRLzz5TdHsaqjrZqIFHihyJQMw8LsvxuLz+DYempvqPPvp4URRbozOJFJNnWpd21iHyess9rPQjd944M9V95Pkzg36XiDW/vo7e0lmxhWwMMnQogQKLFtM/NZ1/xtHSCE6/LRZACLN3viiC6lXXXvmW2956OrpexMnnn1teWhHvQ1VlPLL45EisoV+IQHT+/OKBy/Yx0Tce+Wan06HNI4D1kuSREWol6EycQ2RmYnZOlobVhw9ft32m/+jzZ6enuvVXYmZYSG0hIitgeQQmBSedC9CIjyLl4yY4IMva2dJbCLMT8d55XzG/6cZrrr/5xpfXdBzinNNnn3qandMqNDwAUnTdFqK2LRbhxfOLl+3fu7Y2fPLbT/W6XYVuTaRlI811FFxnVbVAMROxiKyMwpsPXXrDwR0PfefkoNdVJBtBbEmBpC9IakROw5qlDM3Asldw+jKUWSFiJbZfMn/KzHDCIlwU5F10/m3fdf2Bq696arEqQ9w12zt3/MWTp86I82E8yiatRofMBrUAsiMwiEXOLy5dc80VZ8+eO3X6TFH4TSLJSZEStNJxNsvWgoyJomK6X7z31oOPv3CmU7hoRjAbFNQwsSC/G3LKlE4tC72idalBIChxJDaMwKLiIA7Oky+k19eiw73B4Xfcuvuqqx87PV6rFMQDwXPPPBuiBRHQ2q7VSCRVs9goRWKkqKOAtdXhDdcfcm5dALmRcbUr1qaVNyAowquj6vBNl62OqpVhJZzlIgmMYZGgaYm65RpUv1jJ0iauL64SEXF6GbESRxZDB0VHOv2Si+7M3Pcffkuxc8/Dx4dl5ADqFj4snz9y7IRzomqfwm0t0/Tm6XMsykKNDpSJRuNxr98/ePllZVky82aa1fg42RAvoR1ihqjbZ/tvOLDj+ROL3UKiZgVPX7i5Ws0pmKXWtjuvn1fz6rExGQxiZVY22SngO9zpD9lv27njzne/5Xxn/uHjQ2OkhwELPXfkxSNroxLMSgwSYlauga4/LUXxOS7Pp6BQBQuvrq5etn9vt9uB6oX5x8a+ThKXICJhHo6rG6/YORyHURkmDKDmb6yqqpZn2pnUP0dzDS2LJAUpIdZhEdkzHJNyeXUFdXqrcPv3XfoDd3zX06PuN14ZsnAAjQN5J904eu7ICREfQajjeyOwSGr5TXQmqSppG5181aqyKjrF7l2XVCHU9m+jywfBNwRTg1H2y4ATvmb/womzK15YFSQgVWImUbLKRAprDNucTKWLlw1Puob5UioUJEQARTLSUdgJXMFFsaxy06HL3n7Loa++Eo6tjKc7UimBSFX3z/VOnzx6bnXkvAd7cp58QaqsyjGCGRaJpQupRm3SegbEaCQajca7d13y0pGjFwimmchTw8Mkoc/EO1UhbJ+dnul3jpxa8d4rlBIrqOaO0z178brylVPNlnhrg5lmSQxkjD4TO3YFfDFS946br3zDtVf8zYujc6M403GlkicCIMI7Onj42Gn2HdKKO13RkN2tqVKkUNnXSJoMKJQ3oGPH5bicnhn0+72qrFiYsHkw7ddBA4vyACZUlV66MAgxViE65wC1SleK/lgyxcdNHASQphJP9vKgTNYzs6bQii1GTMmEL0p2UYr3ve3aXfv2/sXTq6OIQccFwINBGEc6MN1ZWVo6cnbVOV+SU/EqBThElqhUVSGWlWMx65etQTaZ69EBEcUYRfoz04NTp8548ZtXNYg8ZThAypZeQoiUAdW4Y66/NizJGBkWSt8vM8cplKmZ4WQA1kalaqTM46iCEBURasm7MigSRWGwgy9CQG+6d+dtN4xnF37zkUVm7heyFrUQ9kIdRwq8qcMFdd564zUOEbGiGBArCgGxiuW4693JF5978O672JI6QOtwMQE0gQ6lOEAHg8ErJ0/xhkAopynkc6zS3IEaKZ3uF8OyIlJVpZyBGEZgscTJeGBQE+3fdt2ufsdlU6k5/Nf6vIlImZWZxKm4IO7N1142mJ//uxdWfuDyfscxMzlmEXZMjpkZewY835u+fMcMM0kO+81HC4EJf/DNx2LUwnHMF4rz57VsEFpAIYbY63U3yk4uuQEgT5TKD5wemSCkClECCsdVFVLUldABs6R4uFX2sc9korXh+M63XP7Ggzvotd8O75l/7b8EIl5cWvm3H3z3/ZdM/9Gf/lXHC8XmejBt1DKYwYwavXebFvJRJ6vIJRqCGiFF6W2tYoMYo3nzbJUZVKtYEh/O4bITrqrqoSePXX9ge1Q4ebVVBjNMaEVkvMGh0OZvxqo6Nzu9vLL26bvuLQqnMWSx3dQGZXbFLnpTdJgkQLLAZRsENdohC5EBFE1woBFqpQgwW86tzIJ85nXOpSDP+M5Lp0U4MXGv5fZaX19jB+Dk6bPnzp3vOHLARAxLWG+hkxHPucdW6KRAsdWekktamSFNYWAi1aGKGNVo9hg1Bk2PQTUgBmiIIXihF46fO3V+jZk2SXb+CW4iAuCDd77n47/1Sx1fxBix/qZNnKHtqF/rM2xJ2SRpbyIzIT7KICaJpKoxErOqikYz62ATS0aLA2j5BwjR4vLw6KnFnfNTwOsUitdmhAARIaKvf+PxECoL8CknYbyphSZKiYcq0xaBdOKkVanxTzHzebX9iSSCGK1gB2YiTWW/TCBhUoWrGOcHncsv3damBv5J0SGi84tL//XnPnbfAw/ODPoMZAY287DtlzY2SKNxtY1l3kTePTXWh+teAyYmjgTVGBAZiFACad3agcxAZxuQPl+EhsPRW6/bMz/dU0D+GeSHiIiKohAhQB1zCOboVRUM3RQdk6MYArQhSzb1ItKqEaeKHSHmOkxU1SpUiBGGdowao1rBLwZo0Bg0hGSPNCDGqqoO7p43JkAVqSQ4cce6uyVtcbO74qJ2nYloMNX/9V/+79//nneurKwQmfEEVCeMTcsKmSGqqrCFb2yR9tDIdWKPCBBr4s+hgRCrKmqMzMbeJOXa2F5mMhSIpjryyXsfe8+tV+3ZObeZv97y5l6v+Kiqc64oiv17L62q0O0UBo1VlzbKDhIRGFU1lRsuVFmtVUxzj4T1IDCbTGkIVVWJdBLB3jQsMFq9L7WiO6bTZxd/8ffv/tD33ASzWjW7asemp1bmd26kvH12as/22SfOVjHVRqAgxzQK2NaTO/Z2sQXMqioizrkzZ8997Dd+588/+ZnZ6ekYQjLP2DyGBkDMVVmxYy/uQlWNbKRzrUVzc4USOEKjxkDQqqwKL0RiZopzklpz2GjavBCAftc//syRrz/xPFNzxawqChE4z77QosPd/sh1Z7bN/9i7b/rKM8v3Hx05ogCKCiFarXRU4RPvXSAiw2sCGoAAEYkx/sknP/u7v//Hx48dm5udjVVlH8lgRqtVD22ShxRahaorXdqSTM1eDIgMIuWMEazphhipOoyoMVQle+8TA53S84ZnAhOjLg4CRIVQt180J8YMZoiQc+w9ig53+6XrLMzO/evvueXhlc6jp9d2D1xUiiAhnBnq1fPFr3337Dv2dNehY7bEiRDzA1/9xv/+nU888sjjU91ibmY2VlVq8Us0TOrwSyeY+66YUZYVgYWFc1a3Sf8skgTVrh3WdmqFvxxAW1tBDBURQayLqR0ENYEq1SwDpbq6cWnMTGAmETAxhIjZ+Yqk6Pd/+F03fnPYue/l4WzXVRHMJITTI9yxt/srb5u5dOAU1E5XoqoTcczPvnjsNz/+Z3d94T6JYWFuNlaVVtE4FUo2kmo4kEptqd4SomqEYycsTpwT51iUEkvVjluYLVDU3JLHVJfwoEQWH1vozFSV6r2XlGFQFiWiDTYQqRfVKlykVuSyayVOiiI67/v9Hzl88wuYvu/o2lzPBUXHy7DSkdJHbxx89MaBRWWOqW6vYyYnsrI2+t2/+Ns/+uRdS6dPz/WnOJShKlmRO/GS9LckjjlRnma2SIMKCzHl5hUnqUU0t2RlypBgEiTg1E3gOP+EiSj37JBGa1ENUOccrU/iqZXmAO0O3dSewMyOiElECg9fcLf74cM3n+puu+fF1Zmei0od4fMjbOvJf7t58O49naDETI7JJMiEdVRWn/ryt37rT+9+7ulnp53ODKa0HFPQZA9SD0iNTuIaOZWhIESqGkNkEtNZEec43TkBxCAoGY0OAJ40UuO5TIJgZD40NJ1LTMb4alTnhJk36/dPMprPkYkYwmRJvTAXDoXXovjQu24Zzu78u5eG012nIGI6PcStO/3P3jLYNxAi8kJEVCkK4TNr1ZMnFp86eubF42e+9q1nFnZs37MwO1pbPfHcc+Ph0JkkWw8Ichmo6edkM0JMrFCN1ijqrBIuJMJOpJYg65s0g8UKBWuOgwRQc8m5eEVErQ4wkyBiAmlQEtmAEWrKlhKRllgMJ+b5nGPvgxQfuOMW2rnnb48MpwoBeKxQ0Eev7/3E1V0iWqnw0kp84lzcPZAbtvmHT44fPTmuguPujunLd/7QtTeMqtB3fElHf/uXP3bi9OmCmZSVWHIDJzfJIRPBzDZUoSTJEVuVnMTMEEuWIE6NjwlnBrEnROvWYQYEpI7rJhYNqgGqiAGJe07iHjUSs/D6XEyz6KSKuxi35sQJe1+S/It33DzYd+Bvjo563oGoUpr2/OHLOlfOyO89NXryfHz8bDg91B/c37n1kt6vPbby588MpxwZU0vQlVHoCf37m2Y/+2d/9fILLw+KDpVjs3acmvgTR5XqLNY0rFb5F+s+B0wZSFgcO4MpB2uayrykTKzEHhprwUlqxEIsYNQ9hIRI2jiH2jzHiUAZFrAQWzWSSJjIQZQZLDKO8X2Hb77k6qs/d2zccULEEeSICsGnX66OrelKpSHibTv9b942vW8gH/3K8v3Hym09iYpIKAOWxtpj+ne3zD/7xS98+f6HBt0Oj4ZkbViZ7MwdNJTmQggGGjO36gr2Nc1IO8OIWjaIwcqGkRlpzhYGqYac0gkjehTQmLpIagfKxGDwxBhAKsYzaWo5Ma8oLDwsy/e+860H3/jGu18pCyfEHDQ1kVXKiwEifMM2/6MHO9+7p3huOf6re5aPrYY9A7c81pWgpLRvxh8+1L/j8tlP//W9d33hwZleD8OVdkxoHI1pt5lT68ThpsG4acuxaESsPasx0kabqn07JQaSBAEkqSXamr3bEhSVNKRqW7oOLRZxIldO/ksth0zuB6tra+86fPuVt7757pNlCWKmqIip7kxrEZdPy7t3FR/YXxRCXzxR/dI3h6sVOp7PltjRlffs63zf3s5tu4qul4f+4YV77n1o4IVGUdScLwvVozLM9XWk3NJRnyCjCdYYYEh2YcLOFIptigac/Do1bh6py9+mKswfaIAGUiDGVuxT6xQ3UxJ1oaBmj0EgESfleHT7u27/3ju/7/EVXD4jnjnk91oZx0px/W7/E1d0OkJLFf7v89XvPT2OSvMdvnauOLy7ePslxc6eENH5in7n7m/99h9+dlAOvWoM0alZjQwQWUDaoga56QY0pBp0qFaxJEGWiCupvafmR3Pz9ZgNGIBYQO2gQWM0FSPOfqFJZ3NrS5PMJ/Oc2tRA0OicX1iYe/6pZwbAfKcg511RjJVK8B17t719z1RP6Oia/tGL1QMn41KlN2/3t+10t+30BwbWN0APnyyPj/mJJ57707+4Z5aDxKBV6VQlSa1wokGZs9KvT6I550BJ3dKxsMs2SGpINVEsCWkPDQRHopxsszCERGESFAMAaEBdYs5ZOTYZpKvzfOPVAGXn3Oc+c5fvT/nBwA9m1HdK3z24b/eP3X79TQv+kWOLJzH1/44GJvrBfcU7d7pDs5LTURKmX3p05Uwp+4av/PXn7u9VI6lKlKVEZYWz2aLEMAhL1oG225AWSc+tXqWkYuKyGdogPkY1mgQxrGkulf/T3BshRtWgSjmSTnaoBY2Vx5Cz9rqZTyHCACmThkK8Y4iGcm11397Z2286dOebr5md6v3CvU9dd2Dvtm3yH67u3LrN+YQMVUqFkDB97FurLw757Z3FT9z1JV1d8aHEeEwxSLQmY9N3sVpVjtvrKNHQgYV9abzMapi5vFR7Mccu65Q27CubBBEIkaOSOJvVYhbiWoIiAdCQyoTIAc5kDI3amaWhOau9m98QxIBQFtS96ep9+/fu2j7onl8rP/MPR3/oDZe+4+A2aRgMUxgqhL6zFH/9H9ZY3B3Ta5/45APDxcVOrHQ8phBMfBgkRAphguShogmSXFoVUs48g7WMIgmRdRhLcvPp8ivVbDJT6u5IvSshQWPNrQRjVMmSsskSXvaiE7mYTelw8raGthKUNTJ0Ybp/8sw56XSuu2L/yrj6yG3X9ApfBwd1D/JShb98ufrj58YHp93h2fJPPvPg8tlzvVjF0YhD4BhZVezTcnRvLesm25bTtMwQWtl0boZNNjdF0sLOsTCREgNqaqBNbb7FJwGRmImURWobREQao0uXg9rFwvZsZ00QgKx6bkxDFDgmFcKpc+fduJpZWBCm2666lJmN1eeGOKFS6Ze/XT54srp5m799Jvzl57929uTpvoY4HkmoECKrcp2yJ1MHYarLLPX143aZfSIOatpOWoGiZIsxIT5K5PNEI1oJHhCVTDU0EDFpALv8Sl7fA9HOEK2cmnqik4FgJu+Evev3ez/53re95drLc5zGkyQhdYV+4vJCQbdO6933PfrKiVMD1lCWLgZVK4UnPlNYrEgnNsaR9Kuef2qaThqalXKhnhSAMJnsmBARkRnmFEFnwPyWI2dQ0qgxsLH39chj3WrE64dpYegI5+5DFYIIFYUHc6/X+x8/9cE3XX2ZkV6bkPZM5yucrej2OfzNlx9/9qUTnRjKtaGORhhVGFcYV1JVFCLFKDFlWApIbfYifOGdkwlPn6xP4+BztxLVQZDLuVhbfLIEbTnYyVY/SZHv+pnZSa6ec7eobWew6ISUmLx3IPT7vZ//6R/eCh1rVvzGon7xVNxX0JHnjqwtL1+xMKhWoE615zDs0LiPsuQqUFSKKmbSFYJskRX9Qf/cqcXh6kjaH4HWOCOSm7aR0TrVEBbKgtNSTGqM9JbD+bULb7VmoxVEI4+NJAfLSuyImCHEXBQORP3+1C/8xx+/6ZrLt5IdM0PXTMuNs9JlrO05WLzzykyArhv83rxOBkWv3/3KvY/8xs/+gYgTkTq6r5v0kBsYE52eA0WDqZ4yaBGuIGwC0PrCbnbqibWcmN1pbDQnejVXd1i4KLyCB/2p//kzH7np2itiVOdkywYEorl0LjzV8a+jOvb5T37pf/38H/b7vcJ5TKhYmhyfiBJJwbBB5mSksxXVdo8HTwCEzQFKD3nnAdZ5LjQpT94iwMy+KCJo0O//4n/+6Zuuu+rC6LyWEcktxJx5Yefc9p3bzp9ampru2zNNBsT1yoNajhhErq1iiVxb/ymu6C1s3gHLFGO8dPclwlxVIfGH6/oAGnttnpaFmcUVnY4yTw0Gv/qzP3PzDYdeEzrUaqVoGv7W39ffiGjvgV1vf/fNLz19/NTxc0VRcJ7NFjFWQfJLm7EvX/hOp3Pu9GLr9Hjd3IFsUTBrAYH1jTMNOti8W6esqk6n+6s/959uvuFQjPE1ofP6bswcqrh734633HFjLDUbFyfimGpD43L6bgG01Nl861GEhEk4/9RvPmyHtopNsmLr0EFqyksVRWaFzm/b9iu/8F9uufG6GGOa8PsnvqnCF+5zf/LAH3zsU9PTA+sxphY5nntUuenubIATSWE52qm3vdZfQLuZmjHHTOhjo4bVxAsITmRldfjjP/qhN990QwjBe//PgU5UcfLVv33sd3/xz+fmp2tWvOkGAFkKRow0m5D4kVwXS0tXJvJLy4H9hWd+82jpFrKTaU2bMrT4VVVnZ2dCjKmne10j5oa1TO3uLq67b9sc0xZtnW3xIdKFS+YGg76wy6squMmJcnqhaT+ILUqByxrHzIld4tQ1bsudmOCb4v76VjQGkcZI3rcrzBvQyWcBFuHRaHzlFZf9mx/5gIi8epM8ccR1X9qr7ZsRR0R0zY2X3/4Db77vU38/MztQRQudZpZA0q4U64SHsEsrS6y1kMAQyRN/lhL7yaoETZIhqELo9XuwksdGdFpVVXubKoR9ey+9574HF3btGszMEpE4x+LsIplEe+e46Iw0ZS31WFml6DsekB45cqIajRACqogYKSqpkua8CnVvUj01akrEc9umO0XBJMJ1da6lC4xUf01TOOK8IyWmBNA65TJR8k0k2MKpFqbRaDw7O1uH6etlp6k5p2JZv9d9+OHHvvq1R+d27pie29abnu5Nz3Snp7tTg+7UdH9mxvUHb7zuUGfnrrNlJJJAFBQKGkadcnyZi48++PUnHv12XFqplld0dajDMcYVVUECWMHKYjEwmtVikjfYdIqi1+8RyJFrKXKqj9mAoxAr1AiATlGEEGz1Twqy846eel+H52ZAaKJdmAFhXlsbTvSCb4JOXUsFg6HqO74/6InGOFoNwhVDECUGzxSczM9M71iYPw+d9qxABEWhcdCFnuzC+KEHHn7+yWcHsaoQOkJaCFCQEw6dRJKpJXvCaPb2cfbNqT3Lpo2zviJbFjPNNm2ixIzY7XbXzoxSoMTaQEOSjDixX8fhtgVJnKysrqoqCwPrNGvC/WctA4CosapKZq6cZzdK+7xEOt1e5UeXXrITnS7KkBNoVFG3ddzseO1L9z300rMvybgsl1fD2lBHJcoKVeQkOzbAaTV4COVNYFanzAly3oREGSNupRfp5BUkpE5cp1OMVkvvPEiZJb+tPQqzZgnaoFnJ+LGMR+O14bDwhY13YkOzS01ociqCE1QRNYTAVcnCzCxOik4njMdz27bt2nNpGWPB1sxGQXVH1/nl5QfuffDEkeMyLsdLq2E41HGlZUVV5KhpLFFzyQnNhjBKtbd6K5ZLW8RYjHypq2NpnCBthaIY0e13iKgcVs65qLbWKcfZqHcjpWYfTBYC0U5Lz5w5VxSFTsbUdSutfXY962NDdNYMG0MVqypUpYZAGmNV7t27tz8zSxo9kyMQdEfX87mz99/9xVdeeplGw/HSchiu6WisZYkQKJUtUy9K4pyajCAverLrkLaIpREhkab3J93NWpETdlCanZteXRxBLQcxK5YSG8pJSW4a3zJphPfu7NnzMYbEQmGCoc+Rdt2t3W7+jxry3IJGUu11OweuulJJDR2GLnT88MTx++6658zR4xgOx0vLYW0tjkZxXKKqKBg6trwzjwDnyJ0nvRjXosSSkXJCiQxzTXlHTMScc/3p3vlTy967RiQnMrWE0NZ8ENKrqqo6dfrMzp071lbXRHh9s1QTSgNKJPVsBKcZIYUwxxD27Nu/cMklZQiOGapznc4rz7/wlXseWDm/FEfleHUYhuNYVloGqmLukiZScCKyUuRXt69zy9dwveYjlWUcc914lSY205QbSyzD/M6Z4fJovFa5jgupppXehNCCntlvXMgwQcaDvHcnT55e2DbvvMRYTzYAWB8/MuexeGvP1TQgwwTv3FXXX+8dxwgGekXnhSe//dC9D4xW1qrRuFwdhlEZy6BVQKUUlSKZU8/1tpwcqYiFpOuCy9p2cErck+pl/0r1gaIo/PT81DOPv1QUXhET01e3F6X2EF7HKG69FY05hvDyy8cOXnFgeWmZRdo5bKuxn3M3Tu5tVxCUmUJV7dqzd++By1CVjqjwxZNff+Th+75UjsbVaFyujcO4jGVAFRG0JTuUVp2QpIBYScj2T7bSFtQRT7Ye9b4ashofAdEoPWEpq2r3FdtPHz1bjYN4Vm1PYXHTg5XDUX/xdXqA9+7c4uL0ydM7dmxfWl5O9AUmNr6oFWcVScvSvJ9FkPHQm9406HWqcgwpHrn/y4986cEYYjkcl8NxLEOsDB2QJnSSRweb1hIzFLkYORGYgFnauQqawk92Z6Q2wMRcjcLOvfPlsDxzYrHo+BBDe1MmbyYi/tXsqgSo8MXLR493u52ZmcHS0kqmeNCEjfWix2Z5BoioGo8v2bvv6uuu5ViVyl/5/Ocf/+rXCFSOxtWojGWMISIoheTO2+hQitmgCjfZuWpjyKn03URlhMlKRt0YSEzlqFrYPeM77sVvHi0KF23DwYWZS6uL0dYTU+1ahvfuuedfvOKKA3OzM4tLy5z2jzZJN3JdHqy2S5KAcjy69qabt29fOHd+6Z5Pffrb33hEnC9HZRhXGqJWaZqFYg2N7ZnMC70ISnC5+yvxvzyxzbX+USYfNPepqEKJOUKrstq+d84V/NzjL7MXRWyN0mGCRp4csXNFb/7Vs8PCfObMuaJTbF+Yr6oqhMjSqiM2m2OImZ2Iapyem//gT/5UFeJf/p+PP/nww8IyWhtWw1FVVrGqYgitoR9z6nXamEeIa5uSDLBM7MbKBKwkz8wNmcIMIFSBBTsPbAtVeOGJ4yQEMgOZP8/GV1Pfr+Y+TptpVd9S6YtvYyQi7/1LL728sryyf/+eXp9WV9diCCxSb1FJdSIFgOHq2vd84EO+6Hz8Y7969Nln+1PTq8vLMUSNoAhYZUEpVZOVABYSRbTcKm0KTtFPKh2gRQE0o/H1+tjcnhEVIQYRN7tjamqud/ro+dPHz4nnNAtFinZFglp7qyZSc3JFd/5VoDNRRHXOra2tnT5z1js/NzfT63UVGkOMUVFvYMnxx/4rrrrvs59+6vHHOt1eORpXZRnKEEJlYaQNj2l7bExzEUXrC5fjIFjbfMrImh/VlKoCERoVQNHxs9sHczsH1bh6+emTy+dXpeD8MZrHVVOcbk+mY8oOmFRJuT9z4KKatXFnHGfp7XSL7Qvb5ufnup2OUYgao7VS2aBSjMF73+1PUd7FRMkdsZDkyQGxNRdiMx31XSxXqPn25tix47SizzYQiGNnU2PdXqfoeAKvLY0WT66MhqXzwkwx4RI1bW+MMat3TI9BtTmOiKpxI0Cba9amK6yYSRUxBmbudbtTg6l+v9/tdLx3LOnmvDN2MX09y7brOCV1GEq9z5LZRoKk3cRstb3cy2N5w2QpIpePY4VqFEYrZTmsVOG9Y2E0uwm1RkdJk/FrQKkfLUuKiuhfvWZtUbGjoigIVJblcDSCbSGzrhayda/ZiNYZY11+SdAIp63MwuSMJ3ZSdw+ue5RWY2ELO3a5XMOOxTmb4mHbWJO3BqaFXckG1aKUNavWtcauQf1FNYsuto3R2utZpBCxhEM4e7TGyRATGT/eWsksjLS2WlgYE4LTepS6mbCdc7qUg9u75TzVNlQSogaeCP3yGrUaFLNYWabauNR2Cq2qxmvQrM1jyyxrSmlJXiYac181AyBHDgywM38hLMrO3LojUgE1Wwp5MgnYEPEihZOpIxOw9m4mrcmKiTFD5C+fIDAJiusWwmlaMoY87fPaNevCT7Pt2bFoLg1wqg1RMpFyqqHY0mkiBtTlyDkN0lAT7+Xm7np/uW2hIbblTOsLecglzIm9GK0CVk6Cas/VSFCSJtQwQUHqiu7c69OsrftRMLnpgdrpU7qwqJvNayKPm9p5/X9uFLW14YR5s20nLe632cZTe/9kZVB78TZArSCVGo2zA19nGvx6NOsCQpWiLm56zNMO+vR9bdduGjOyMTYwKZgVk1LD1sWVB9YmOHSLjvKfGrD5RhKeuBLUWryb4sNJjMyjJaeGls0G1PM/SrNAF8h0MdnGmFefcZ76yFoDJVgKh3ou0sqWzRIl1nZJtiXEkugOmyk0+JUm/zBK6w/GtLcWNvGhTsZHjQSR+vbY9GtBBxeDbjPsUM/maMYiw4FaUtrQqO3EXV9lredTm7/nkuZQagNEEwDVHF8rICJjZOJmGDXGyNdzF1vbnYtqFl4NOvkntblFXjnImx4kqeGGb92IVJ74BYMlLaZhorohcP1EZMvZI0sQTK3a4tNkz1Bf/zEK0MVS1q01C1trKW1oebwINFCdNMkmIZq2KVu9qC6fS93YlvxXi3WvJyfqP8SBNPSXF3pQTX2uV7H6/v8BzSBO0JveJSsAAAAASUVORK5CYII=" alt="" width="33" height="33"><div class="logo" dir="ltr" role="img" aria-label="Z.scan">Z<svg class="brand-globe" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1178cf"/><path d="m5 6 4-3 4 2-2 3-3 1 2 3-2 2-3-2-2-2zm13 1 4 3-1 5-4-1-2-3zM9 15l4-2 4 3-2 5-3 1-1-4z" fill="#78e68b"/><path d="M4 8a9 9 0 0 1 7-5" fill="none" stroke="#e2f8ff" stroke-width="1.3" stroke-linecap="round"/></svg>scan</div></div>
-  <bdi id="appVersion" class="version" aria-label="الإصدار 0.4.8">v0.4.8</bdi>
+  <bdi id="appVersion" class="version" aria-label="الإصدار 0.4.12">v0.4.12</bdi>
   <div class="privacy">المعالجة كاملة على جهازك، لا يُرفع أي مستند</div>
   <button class="btn btn-ghost" id="themeToggle" type="button" aria-label="تفعيل الوضع النهاري" title="تفعيل الوضع النهاري">
     <svg class="theme-sun" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg>
@@ -374,6 +398,10 @@
   </div>
 </div>
 
+<dialog id="libPreview" class="page-preview" aria-labelledby="libPreviewTitle">
+ <div class="page-preview-top"><h2 id="libPreviewTitle" dir="auto"></h2><button type="button" id="libPreviewClose" class="btn btn-ghost" autofocus>إغلاق</button></div>
+ <div id="libPreviewBody" class="lib-preview-body"></div>
+</dialog>
 <div id="saveSheet" class="sheet">
   <div class="sheet-head">حفظ في مستنداتي<button class="close" id="btnSaveClose">رجوع</button></div>
   <div class="sheet-body">
@@ -417,13 +445,22 @@
 <div id="camSheet" class="sheet">
   <div class="sheet-head">كاميرا مباشرة<button class="close" id="btnCamClose">إلغاء</button></div>
   <div class="sheet-body" style="display:flex;flex-direction:column;align-items:center">
-    <video id="camVideo" autoplay playsinline muted style="width:100%;max-width:560px;border-radius:14px;border:1px solid var(--brd);background:#000"></video>
-    <div class="sheet-note" id="camNote"></div>
+    <div id="camStage">
+      <video id="camVideo" autoplay playsinline muted></video>
+      <canvas id="camFrame" aria-label="لقطة الكاميرا المؤقتة" role="img" hidden></canvas>
+      <div id="camHighlights" role="group" aria-label="الكلمات على لقطة الكاميرا" hidden></div>
+    </div>
+    <div id="camFreeze" hidden>
+      <div id="camFreezeBox"></div>
+      <div class="cam-freeze-back"><button type="button" class="btn btn-ghost" id="btnCamUnfreeze">رجوع للكاميرا</button></div>
+    </div>
+    <div class="sheet-note" id="camNote" role="status"></div>
   </div>
   <div class="sheet-bar">
     <button class="btn btn-ghost" id="btnTorch" style="display:none">فلاش: مطفأ</button>
     <div class="grow"></div>
-    <button class="btn btn-primary" id="btnSnap">التقاط</button>
+    <button type="button" class="btn btn-ghost" id="btnFreezeText" disabled>تحديد النص</button>
+    <button class="btn btn-primary" id="btnSnap" disabled>التقاط</button>
   </div>
 </div>
 
@@ -458,11 +495,13 @@
   <div class="sheet-body">
     <p class="sheet-note">للنص المطبوع بالعربي والإنكليزي. لا تُرفع صورك أو النصوص. تُحمّل ملفات اللغة المختارة عند استخدامها أول مرة (حتى نحو 9 ميغابايت للغتين)، وبعدها تعمل بلا إنترنت ما دام المتصفح يحتفظ بها.</p>
     <div class="ocr-controls">
+      <button type="button" class="btn btn-ghost" id="btnOCRCamera">تصوير</button>
       <button class="btn btn-ghost" id="btnOCRPick">اختيار صور</button>
       <button class="btn btn-ghost" id="btnOCRTray">استخدام صفحات المسح</button>
       <label class="ocr-lang">لغة النص<select id="ocrLang"><option value="mixed">عربي + English</option><option value="ara">عربي</option><option value="eng">English</option></select></label>
     </div>
     <input hidden type="file" id="fileOCR" accept="image/*" multiple>
+    <input hidden type="file" id="fileOCRCamera" accept="image/*" capture="environment">
     <ul id="ocrInputs" class="ocr-inputs" aria-label="صور لاستخراج النص"></ul>
     <button class="btn btn-primary" id="btnOCRRun" disabled>قراءة النص</button>
     <button class="btn btn-ghost" id="btnOCRStop" hidden>إيقاف</button>
@@ -2074,7 +2113,11 @@ const ZTextExport = (() => {
         ops.append(sigB);
       }
       ops.append(del);
-      card.append(photo, nameButton, ops);
+      const selectText = document.createElement('button');
+      selectText.type = 'button'; selectText.className = 'btn btn-ghost select-photo-text';
+      selectText.textContent = 'تحديد النص'; selectText.setAttribute('aria-label', 'تحديد النص: ' + num.textContent);
+      selectText.onclick = () => startPageSelection(p, num.textContent);
+      card.append(photo, nameButton, selectText, ops);
       trayEl.appendChild(card);
     });
     emptyEl.style.display = pages.length ? 'none' : 'block';
@@ -2338,22 +2381,48 @@ const ZTextExport = (() => {
   const camNote = document.getElementById('camNote');
   const btnTorch = document.getElementById('btnTorch');
   let camStream = null, camTrack = null, torchOn = false;
-  async function openLiveCam() {
+  let camOpening = false, camGeneration = 0;
+  const freezeButton = document.getElementById('btnFreezeText');
+  const snapButton = document.getElementById('btnSnap');
+  const camFreeze = document.getElementById('camFreeze');
+  const camFreezeBox = document.getElementById('camFreezeBox');
+  const camFrame = document.getElementById('camFrame');
+  const camHighlights = document.getElementById('camHighlights');
+  let camFreezeTask = null;
+  function clearCamFreeze() {
+    if (camFreezeTask) { const t = camFreezeTask; camFreezeTask = null; t.abort(new Error('Cancelled')); }
+    camHighlights.replaceChildren();
+    camHighlights.hidden = camFrame.hidden = true;
+    camFrame.width = camFrame.height = 0;
+    camFreezeBox.textContent = '';
+    camFreeze.hidden = true;
+    camVideo.hidden = false;
+  }
+  camVideo.addEventListener('loadeddata', () => { snapButton.disabled = freezeButton.disabled = !(camStream && camVideo.videoWidth && camVideo.videoHeight); });
+  async function openLiveCam(resumeOnly = false) {
+    if (camOpening || camStream) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      camNote.textContent = '';
-      fileShoot.click();
+      if (resumeOnly === true) { camNote.textContent = 'تعذّر فتح الكاميرا. تحقّق من إذن الكاميرا.'; camSheet.classList.add('open'); }
+      else fileShoot.click();
       return;
     }
+    camOpening = true;
+    const generation = ++camGeneration;
+    let stream;
     try {
-      camStream = await navigator.mediaDevices.getUserMedia({
+      stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment', width: { ideal: 3840 }, height: { ideal: 2160 } },
         audio: false
       });
     } catch (e) {
-      camNote.textContent = '';
-      fileShoot.click();
+      if (generation !== camGeneration) return;
+      if (resumeOnly === true) { camNote.textContent = 'تعذّر فتح الكاميرا. تحقّق من إذن الكاميرا.'; camSheet.classList.add('open'); }
+      else fileShoot.click();
       return;
     }
+    finally { if (generation === camGeneration) camOpening = false; }
+    if (generation !== camGeneration) { stream.getTracks().forEach(t => t.stop()); return; }
+    camStream = stream;
     camTrack = camStream.getVideoTracks()[0];
     camVideo.srcObject = camStream;
     camSheet.classList.add('open');
@@ -2370,12 +2439,74 @@ const ZTextExport = (() => {
     } catch (e) { camNote.textContent = ''; }
   }
   function closeLiveCam() {
+    camGeneration++; camOpening = false;
+    clearCamFreeze();
     if (camStream) camStream.getTracks().forEach(t => t.stop());
     camStream = null; camTrack = null;
-    camVideo.srcObject = null;
+    camVideo.srcObject = null; snapButton.disabled = freezeButton.disabled = true;
     camSheet.classList.remove('open');
   }
   document.getElementById('btnLiveCam').onclick = openLiveCam;
+  freezeButton.onclick = async () => {
+    if (!camStream || !camVideo.videoWidth || !camVideo.videoHeight || camFreezeTask) return;
+    if (!ocrSupported) { camNote.textContent = 'تحديد النص يحتاج إلى متصفح حديث على رابط الموقع.'; return; }
+    if (ocrTask) { camNote.textContent = 'أنهِ قراءة النص الحالية قبل تحديد نص من الكاميرا.'; return; }
+    const frame = camFrame;
+    frame.width = camVideo.videoWidth; frame.height = camVideo.videoHeight;
+    frame.getContext('2d').drawImage(camVideo, 0, 0);
+    camStream.getTracks().forEach(t => t.stop());
+    camStream = null; camTrack = null;
+    camVideo.srcObject = null;
+    snapButton.disabled = freezeButton.disabled = true;
+    btnTorch.style.display = 'none';
+    camVideo.hidden = true;
+    camFrame.hidden = camFreeze.hidden = false;
+    camNote.textContent = 'جارٍ قراءة اللقطة...';
+    const task = { worker: null };
+    const abort = new Promise((_, reject) => { task.abort = reject; });
+    const race = p => Promise.race([p, abort]);
+    const timeout = setTimeout(() => task.abort(new Error('Timed out')), 90000);
+    camFreezeTask = task;
+    try {
+      const engine = await race(loadOCREngine());
+      const sel = ocrEl('ocrLang').value;
+      const langs = sel === 'mixed' ? ['ara', 'eng'] : [sel];
+      const started = engine.createWorker(langs, 1, {
+        workerPath: new URL('worker.min.js', ocrRoot).href,
+        corePath: new URL('tesseract-core-lstm.wasm.js', ocrRoot).href,
+        langPath: ocrRoot.href,
+        workerBlobURL: false,
+        cacheMethod: 'none',
+        errorHandler: err => task.abort(new Error(String(err)))
+      }).then(worker => {
+        if (camFreezeTask !== task || task.finished) { void worker.terminate().catch(() => {}); throw new Error('Cancelled'); }
+        task.worker = worker; return worker;
+      });
+      const worker = await race(started);
+      await race(worker.setParameters({ preserve_interword_spaces: '1' }));
+      let c = frame;
+      const scale = Math.min(1, 3000 / Math.max(frame.width, frame.height));
+      if (scale < 1) {
+        c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(frame.width * scale)); c.height = Math.max(1, Math.round(frame.height * scale));
+        const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(frame, 0, 0, c.width, c.height);
+      }
+      const { data } = await race(worker.recognize(c, {}, { text: true, tsv: true }));
+      if (camFreezeTask !== task) return;
+      const controls = attachPhotoSelection(camFreezeBox, parseTsvWords(data.tsv), c, camHighlights);
+      if (controls) { camHighlights.hidden = false; camNote.textContent = 'اضغط كلمة أو كلمتين لتحديد نطاق، وراجع النص قبل النسخ. لا تُحفظ اللقطة.'; }
+      else camNote.textContent = 'لم يظهر نص واضح في اللقطة. عُد للكاميرا وجرّب إضاءة أفضل.';
+    } catch (err) {
+      if (camFreezeTask !== task) return;
+      camNote.textContent = 'تعذّرت قراءة اللقطة. عُد للكاميرا وحاول مجدداً.';
+    } finally {
+      task.finished = true;
+      clearTimeout(timeout);
+      if (task.worker) void task.worker.terminate().catch(() => {});
+      if (camFreezeTask === task) camFreezeTask = null;
+    }
+  };
+  document.getElementById('btnCamUnfreeze').onclick = () => { clearCamFreeze(); openLiveCam(true); };
   document.getElementById('btnCamClose').onclick = closeLiveCam;
   btnTorch.onclick = async () => {
     if (!camTrack) return;
@@ -2534,6 +2665,34 @@ const ZTextExport = (() => {
       tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
     });
   }
+  const libPreview = document.getElementById('libPreview');
+  const libPreviewBody = document.getElementById('libPreviewBody');
+  let libPreviewURLs = [], libPreviewTrigger = null;
+  document.getElementById('libPreviewClose').onclick = () => libPreview.close();
+  libPreview.addEventListener('close', () => {
+    if (libPreview.open) return;
+    libPreviewURLs.forEach(url => URL.revokeObjectURL(url)); libPreviewURLs = [];
+    libPreviewBody.replaceChildren(); libPreviewTrigger?.focus({preventScroll:true}); libPreviewTrigger = null;
+  });
+  function showSavedDocument(d, trigger) {
+    document.getElementById('libPreviewTitle').textContent = d.name;
+    libPreviewTrigger = trigger;
+    try {
+      const images = ZConvert.extractPdfImages(new Uint8Array(d.bytes));
+      if (!images.length || images.length !== d.pages) throw new Error('preview');
+      images.forEach((im, i) => {
+        const f=document.createElement('figure'), img=document.createElement('img'), label=document.createElement('figcaption');
+        label.textContent = 'صفحة ' + (i+1) + ' من ' + images.length;
+        img.alt = label.textContent; img.loading = 'lazy';
+        const url=URL.createObjectURL(new Blob([im.jpeg],{type:'image/jpeg'})); libPreviewURLs.push(url); img.src=url;
+        img.onerror = () => { img.remove(); label.textContent += '، تعذّرت المعاينة. استخدم تنزيل PDF.'; };
+        f.append(img,label); libPreviewBody.append(f);
+      });
+    } catch (_) {
+      const note=document.createElement('p');note.textContent='تعذّرت معاينة المستند. استخدم «تنزيل» لفتحه بقارئ PDF.';libPreviewBody.replaceChildren(note);
+    }
+    libPreview.showModal();
+  }
   async function renderLib() {
     libList.innerHTML = '';
     let docs = [];
@@ -2557,7 +2716,10 @@ const ZTextExport = (() => {
       dl.onclick = () => downloadBlob(new Blob([d.bytes], { type: 'application/pdf' }), d.name + '.pdf');
       const del = document.createElement('button'); del.textContent = 'حذف'; del.className = 'del';
       del.onclick = async () => { await idbDel(d.id); renderLib(); };
-      row.append(meta, dl, del);
+      const view = document.createElement('button'); view.type = 'button'; view.textContent = 'عرض';
+      view.setAttribute('aria-label', 'عرض: ' + d.name);
+      view.onclick = () => showSavedDocument(d, view);
+      row.append(meta, view, dl, del);
       libList.appendChild(row);
     });
   }
@@ -2584,7 +2746,8 @@ const ZTextExport = (() => {
     const busy = !!ocrTask;
     const texts = [...ocrResults.querySelectorAll('textarea')];
     const hasText = texts.some(t => t.value.trim());
-    ocrEl('btnOCRPick').disabled = busy || !ocrSupported;
+    ocrEl('btnOCRPick').disabled = ocrEl('btnOCRCamera').disabled = busy || !ocrSupported;
+    if (ocrItems.length >= 20) ocrEl('btnOCRCamera').disabled = true;
     ocrEl('btnOCRTray').disabled = busy || !ocrSupported || !actionPages().length;
     ocrEl('btnOCRTray').textContent = selectionActive ? 'استخدام الصفحات المحددة' : 'استخدام صفحات المسح';
     ocrEl('ocrLang').disabled = busy;
@@ -2625,7 +2788,17 @@ const ZTextExport = (() => {
     if (!ocrSupported) ocrStatus.textContent = 'لاستخراج النص، افتح Z.scan من رابط الموقع في متصفح حديث. ملف HTML المنفرد لا يتضمن ملفات التعرّف.';
     renderOCRInputs();
   };
-  ocrEl('btnOCRClose').onclick = () => { if (ocrTask) stopOCR(); ocrSheet.classList.remove('open'); };
+  ocrEl('btnOCRClose').onclick = () => {
+    if (ocrTask) stopOCR();
+    ocrSheet.classList.remove('open');
+  };
+  ocrEl('btnOCRCamera').onclick = () => ocrEl('fileOCRCamera').click();
+  ocrEl('fileOCRCamera').onchange = function () {
+    const f = this.files[0]; this.value = '';
+    if (!f || ocrTask || ocrItems.length >= 20) return;
+    setOCRItems([...ocrItems, {name:f.name, file:f}]);
+    ocrStatus.textContent = 'أضيفت صورة الكاميرا. اضغط «قراءة النص».';
+  };
   ocrEl('btnOCRPick').onclick = () => ocrEl('fileOCR').click();
   ocrEl('fileOCR').onchange = function () {
     if (this.files.length) setOCRItems([...this.files].map(f => ({ name: f.name, file: f })));
@@ -2677,7 +2850,35 @@ const ZTextExport = (() => {
     }).catch(e => { ocrLoad = null; throw e; });
     return ocrLoad;
   }
-  function appendOCRResult(index, data, failed) {
+  function attachPhotoSelection(box, words, c, liveStage = null) {
+    const valid=words.filter(o=>[o.left,o.top,o.width,o.height].every(Number.isFinite)&&o.left>=0&&o.top>=0&&o.width>0&&o.height>0&&o.left+o.width<=c.width&&o.top+o.height<=c.height);
+    if(!valid.length) return;
+    const detail=document.createElement(liveStage?'div':'details');detail.className='photo-selection';
+    let stage=liveStage,scroller;
+    if(!liveStage){
+    const summary=document.createElement('summary');summary.textContent='تحديد كلمات على الصورة';detail.append(summary);
+    const tip=document.createElement('p');tip.className='sheet-note';tip.textContent='اضغط كلمة لتحديدها، ثم اضغط كلمة أخرى لتحديد النطاق بينهما. التحديد حسب ترتيب التعرّف، وقد يخطئ بالأحرف والأرقام. قارن النص المحدد بالصورة قبل النسخ.';detail.append(tip);
+    scroller=document.createElement('div');scroller.className='photo-scroll';
+    stage=document.createElement('div');stage.className='photo-stage';stage.dir='ltr';
+    const img=document.createElement('img');img.alt='الصورة الأصلية للصفحة';img.width=c.width;img.height=c.height;stage.append(img);
+    detail.addEventListener('toggle',()=>{if(detail.open&&!img.hasAttribute('src'))img.src=c.toDataURL('image/jpeg',.9);});
+    }
+    const buttons=[];let first=-1,last=-1,active=false;
+    const selected=document.createElement('output');selected.className='photo-selected';selected.dir='auto';selected.setAttribute('aria-live','polite');
+    const copy=document.createElement('button');copy.type='button';copy.className='btn btn-primary';copy.textContent='نسخ المحدد';
+    const reset=document.createElement('button');reset.type='button';reset.className='btn btn-ghost';reset.textContent='مسح التحديد';
+    const status=document.createElement('p');status.setAttribute('role','status');
+    function refresh(){const low=Math.min(first,last),high=Math.max(first,last);let text='';for(const [i,b] of buttons.entries()){const on=low>=0&&i>=low&&i<=high;b.setAttribute('aria-pressed',String(on));if(on){if(i>low)text+=valid[i].key===valid[i-1].key?' ':'\n';text+=valid[i].text;}}selected.textContent=text;copy.disabled=reset.disabled=!text;status.textContent='';}
+    for(const [i,w] of valid.entries()){
+      const b=document.createElement('button');b.type='button';b.className='photo-word';b.setAttribute('aria-label',w.text);b.title=w.text;
+      b.style.cssText=`left:${w.left/c.width*100}%;top:${w.top/c.height*100}%;width:${w.width/c.width*100}%;height:${w.height/c.height*100}%`;
+      b.onclick=()=>{if(!active){first=last=i;active=true;}else{last=i;active=false;}refresh();};buttons.push(b);stage.append(b);
+    }
+    reset.onclick=()=>{first=last=-1;active=false;refresh();};
+    copy.onclick=async()=>{const value=selected.textContent;if(!value)return;let ok=false;try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);ok=true;}}catch(_){}if(!ok&&detail.isConnected&&(liveStage||detail.open)){try{ok=legacyCopyOCR(value);}catch(_){}}if(detail.isConnected&&selected.textContent===value)status.textContent=ok?'تم نسخ النص المحدد.':'تعذّر النسخ. حدّد النص المعروض وانسخه يدوياً.';};
+    if(scroller){scroller.append(stage);detail.append(scroller);}detail.append(selected,copy,reset,status);box.append(detail);refresh();return detail;
+  }
+  function appendOCRResult(index, data, failed, c) {
     const box = document.createElement('article'), label = document.createElement('label'), text = document.createElement('textarea');
     box.className = 'ocr-result';
     text.id = 'ocrText' + index; text.dir = 'auto'; text.spellcheck = false;
@@ -2687,7 +2888,10 @@ const ZTextExport = (() => {
     text.value = data ? (rebuildOcrText(data.tsv).trim() || (data.text || '').trim()) : '';
     if (!text.value) text.placeholder = failed ? 'لم نستطع قراءة هذه الصورة. يمكنك كتابة النص يدوياً.' : 'لم يظهر نص واضح. جرّب قص الصورة أو تحسين الإضاءة.';
     text.oninput = () => { ocrCopyStatus.textContent = ''; updateOCRButtons(); };
-    box.append(label, text); ocrResults.append(box);
+    box.append(label, text); const photo = data?.tsv && c && attachPhotoSelection(box,parseTsvWords(data.tsv),c);
+    ocrResults.append(box);
+    if (photo && ocrItems[index].openPhoto) { photo.open = true; photo.scrollIntoView({block:'start'}); }
+    else if (ocrItems[index].openPhoto && !photo) text.placeholder = 'لم يتم تحديد كلمات على الصورة. جرّب تغيير اللغة أو صورة أوضح.';
   }
   function stopOCR() {
     if (!ocrTask) return;
@@ -2698,6 +2902,13 @@ const ZTextExport = (() => {
     ocrProgress.hidden = true;
     ocrStatus.textContent = 'توقفت القراءة. النص المستخرج حتى الآن باقٍ للمراجعة.';
     updateOCRButtons();
+  }
+  function startPageSelection(page, name) {
+    if (ocrTask) return;
+    ocrSheet.classList.add('open');
+    if (!ocrSupported) { ocrStatus.textContent = 'تحديد النص يحتاج إلى متصفح حديث على رابط الموقع.'; return; }
+    setOCRItems([{name, data:page.dataUrl, openPhoto:true}]);
+    ocrRun.click();
   }
   ocrEl('btnOCRStop').onclick = stopOCR;
   ocrRun.onclick = async () => {
@@ -2756,7 +2967,7 @@ const ZTextExport = (() => {
           const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(im, 0, 0, c.width, c.height);
           const { data } = await race(worker.recognize(c, {}, { text: true, tsv: true }));
           if (ocrTask !== task) return;
-          appendOCRResult(task.index, data, false);
+          appendOCRResult(task.index, data, false, c);
         } catch (err) {
           if (ocrTask !== task || err.message === 'OCR page timed out') throw err;
           errors++; appendOCRResult(task.index, null, true);
