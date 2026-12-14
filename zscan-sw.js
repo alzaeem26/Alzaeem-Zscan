@@ -1,27 +1,73 @@
-/* Z.scan: static app shell and lazy cache for pinned, same-origin OCR assets. */
-var CACHE = 'zscan-v0412';
-self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) {
-    return c.add('./index.html');
-  }).then(function () { return self.skipWaiting(); }));
+/* Z.scan: fresh online navigation, offline shell and pinned OCR assets. */
+const VERSION = 'v0.4.13';
+const CACHE = 'zscan-v0413';
+const PRIOR_OCR_CACHES = ['zscan-v0412', 'zscan-v048'];
+const ROOT = new URL(self.registration.scope);
+const SHELL = new URL('index.html', ROOT).href;
+async function fetchShell(url) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  try {
+    const response = await fetch(url, {cache:'no-store', signal:controller.signal});
+    if (!response.ok || response.redirected || !/text\/html/i.test(response.headers.get('Content-Type') || '')) throw new Error('App shell unavailable');
+    const text = await response.clone().text();
+    const match = text.match(/<bdi id="appVersion"[^>]*>(v\d+\.\d+\.\d+)<\/bdi>/);
+    if (!match) throw new Error('Unrecognized app shell');
+    return {response, version:match[1]};
+  } finally { clearTimeout(timeout); }
+}
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const {response, version} = await fetchShell(SHELL);
+    if (version !== VERSION) throw new Error('App and worker versions do not match');
+    await (await caches.open(CACHE)).put(SHELL, response);
+    await self.skipWaiting();
+  })());
 });
-self.addEventListener('activate', function (e) {
-  e.waitUntil(self.clients.claim());
+self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+self.addEventListener('message', event => {
+  if (event.data === 'ZSCAN_VERSION' && event.ports[0]) event.ports[0].postMessage(VERSION);
 });
-self.addEventListener('fetch', function (e) {
-  var scope = self.registration.scope;
-  if (e.request.method !== 'GET' || !e.request.url.startsWith(scope)) return;
-  var key = e.request.mode === 'navigate' && e.request.url === scope ? './index.html' : e.request;
-  e.respondWith(caches.open(CACHE).then(function (c) {
-    return c.match(key).then(function (hit) {
-      if (hit) return hit;
-      return fetch(e.request).then(function (resp) {
-        if (!resp.ok) return resp;
-        // Cache only the app shell and app-provided OCR model/worker files, not other input.
-        var local = new URL(e.request.url).pathname.slice(new URL(scope).pathname.length);
-        if (local !== 'index.html' && !/^ocr\/[\w.-]+$/.test(local)) return resp;
-        return c.put(e.request, resp.clone()).catch(function () {}).then(function () { return resp; });
-      });
-    });
-  }));
+async function appShell(request) {
+  const cache = await caches.open(CACHE);
+  try {
+    const {response, version} = await fetchShell(request.url);
+    const online = version.slice(1).split('.').map(Number);
+    const current = VERSION.slice(1).split('.').map(Number);
+    const firstDiff = online.findIndex((value, i) => value !== current[i]);
+    if (firstDiff >= 0 && online[firstDiff] < current[firstDiff]) throw new Error('Older shell from network');
+    try { if (version === VERSION) await cache.put(SHELL, response.clone()); } catch (_) { /* Allow online use if caching fails. */ }
+    return response;
+  } catch (_) {
+    return (await cache.match(SHELL)) || Response.error();
+  }
+}
+async function ocrAsset(request) {
+  const cache = await caches.open(CACHE);
+  const match = await cache.match(request);
+  if (match) return match;
+  // The v0.4.8 and v0.4.12 releases shipped these same pinned OCR assets.
+  for (const name of PRIOR_OCR_CACHES) {
+    if (!(await caches.has(name))) continue;
+    const previous = await (await caches.open(name)).match(request);
+    if (previous) {
+      try { await cache.put(request, previous.clone()); } catch (_) {}
+      return previous;
+    }
+  }
+  const response = await fetch(request);
+  if (response.ok) {
+    try { await cache.put(request, response.clone()); } catch (_) {}
+  }
+  return response;
+}
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== ROOT.origin) return;
+  if (request.mode === 'navigate' && (url.pathname === ROOT.pathname || url.pathname === new URL(SHELL).pathname)) {
+    event.respondWith(appShell(request));
+  } else if (url.pathname.startsWith(ROOT.pathname) && /^ocr\/[\w.-]+$/.test(url.pathname.slice(ROOT.pathname.length))) {
+    event.respondWith(ocrAsset(request));
+  }
 });
