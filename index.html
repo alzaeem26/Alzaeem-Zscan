@@ -290,7 +290,7 @@
   #camSheet .capture-controls .cam-side .btn::before { content:""; position:absolute; z-index:-1; inset:4px; border:1px solid #536e7f; border-radius:8px; background:#1a3646; }
   #camSheet #batchUndo span { display:inline-block; transform:translateX(5px); }
   #camSheet .capture-controls .cam-side #batchUndo::before { border-color:transparent; background:transparent; }
-  #camSheet .capture-controls .cam-side .btn[aria-pressed=true] { outline:none; color:#edffff; }
+  #camSheet .capture-controls .cam-side .btn[aria-pressed=true] { outline:none; color:#edffff; font-weight:800; }
   #camSheet .capture-controls .cam-side .btn[aria-pressed=true]::before, #camSheet .capture-controls .cam-side #batchReview::before { border-color:#87b5bd; }
   #camSheet .capture-controls .cam-side .btn:focus-visible { outline:2px solid #b5e7de; outline-offset:-3px; }
   html[data-theme="day"] #camSheet .capture-controls .cam-side .btn { color:#163d56; }
@@ -301,10 +301,8 @@
   #camSheet .capture-controls #btnSnap:active:not(:disabled) { box-shadow:inset 0 0 0 4px #455c6f,0 0 0 1px #45677b; }
   #camSheet .capture-controls #btnSnap:focus-visible { outline-offset:2px; outline-color:#62e9d7; }
   html[data-theme="day"] #camSheet .capture-controls #btnSnap:focus-visible { outline-color:#124263; }
-  #camSheet .capture-controls .btn[aria-pressed=true] { outline:2px solid #b5e7de; outline-offset:-2px; font-weight:800; }
   #camSheet .capture-controls .btn:focus-visible, #btnTorch:focus-visible { outline:2px solid #fff; outline-offset:-3px; }
   html[data-theme="day"] #camSheet .capture-controls { background:#e8f5fa; }
-  html[data-theme="day"] #camSheet .capture-controls .btn[aria-pressed=true] { outline-color:#177464; }
   html[data-theme="day"] #camSheet .capture-controls .btn:focus-visible { outline-color:#124263; }
   #batchCount, #btnTorch, #camNote { position:absolute; z-index:1; color:#fff; background:#0d2638ed; }
   #batchCount { left:8px; top:max(8px,env(safe-area-inset-top)); border:1px solid #a4bcc9; padding:5px 8px; border-radius:10px; font-variant-numeric:tabular-nums; direction:rtl; }
@@ -369,7 +367,7 @@
 <body>
 <header>
   <div class="header-brand"><img class="brand-mark" src="./zscan-brand.png" alt="" width="33" height="33"><div class="logo" dir="ltr" role="img" aria-label="Z.scan"><span class="brand-z">Z</span><svg class="brand-globe" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1178cf"/><path d="m5 6 4-3 4 2-2 3-3 1 2 3-2 2-3-2-2-2zm13 1 4 3-1 5-4-1-2-3zM9 15l4-2 4 3-2 5-3 1-1-4z" fill="#78e68b"/><path d="M4 8a9 9 0 0 1 7-5" fill="none" stroke="#e2f8ff" stroke-width="1.3" stroke-linecap="round"/></svg>scan</div></div>
-  <bdi id="appVersion" class="version" aria-label="الإصدار 0.4.28">v0.4.28</bdi>
+  <bdi id="appVersion" class="version" aria-label="الإصدار 0.4.31">v0.4.31</bdi>
   <div class="privacy">المعالجة كاملة على جهازك، لا يُرفع أي مستند</div>
   <button class="btn btn-ghost" id="themeToggle" type="button" aria-label="تفعيل الوضع النهاري" title="تفعيل الوضع النهاري">
     <svg class="theme-sun" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg>
@@ -1958,11 +1956,6 @@ const ZTextExport = (() => {
     c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(imgd.data), imgd.width, imgd.height), 0, 0);
     return c;
   }
-  function dataUrlBytes(du) {
-    const b64 = du.split(',')[1], bin = atob(b64), a = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
-    return a;
-  }
   const actionDialog = document.getElementById('actionDialog');
   const actionList = document.getElementById('actionList');
   document.getElementById('actionClose').onclick = () => actionDialog.close();
@@ -2689,7 +2682,7 @@ const ZTextExport = (() => {
   }
   function startCameraSession() {
     modeBatch = false; batch = []; batchBytes = 0;
-    camSheet.classList.add('open'); camNote.textContent = 'جارٍ فتح الكاميرا…'; nativeCapture.hidden = true;
+    camSheet.classList.add('open'); camNote.textContent = ''; nativeCapture.hidden = true;
     updateCameraControls(); return openLiveCam();
   }
   function finishReviewUI() {
@@ -2769,34 +2762,56 @@ const ZTextExport = (() => {
     camOpening = true;
     const generation = ++camGeneration;
     let stream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment', width: { ideal: 3840 }, height: { ideal: 2160 } },
-        audio: false
-      });
-    } catch (e) {
+    const statusTimer = setTimeout(() => {
+      if (generation === camGeneration && !nativeCapture.hidden) return;
+      if (generation === camGeneration) camNote.textContent = 'جارٍ فتح الكاميرا…';
+    }, 450);
+    let permissionTimer, frameTimer, readyCheck;
+    const fallback = (message) => {
       if (generation !== camGeneration) return;
-      camNote.textContent = 'الكاميرا المباشرة غير متاحة. يمكنك التصوير مفرداً بكاميرا الجهاز أو استيراد صورة.'; nativeCapture.hidden = false;
-      updateCameraControls();
-      return;
-    }
-    finally { if (generation === camGeneration) camOpening = false; }
-    if (generation !== camGeneration) { stream.getTracks().forEach(t => t.stop()); return; }
-    camStream = stream;
-    camTrack = camStream.getVideoTracks()[0];
-    camVideo.srcObject = camStream; nativeCapture.hidden = true; updateCameraControls();
-    camSheet.classList.add('open');
-    torchOn = false;
-    btnTorch.hidden = true; btnTorch.disabled = false;
-    btnTorch.setAttribute('aria-pressed','false'); btnTorch.title='الفلاش مطفأ';
+      ++camGeneration; camOpening = false;
+      if (camStream) camStream.getTracks().forEach(t => t.stop());
+      camStream = null; camTrack = null; camVideo.srcObject = null; btnTorch.hidden = true;
+      camNote.textContent = message; nativeCapture.hidden = false; updateCameraControls();
+    };
     try {
-      const caps = camTrack.getCapabilities ? camTrack.getCapabilities() : null;
-      if (caps && caps.torch) {
-        btnTorch.hidden = false;
-      }
+      const request = navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment', width: { ideal: 3840 }, height: { ideal: 2160 } }, audio: false
+      }).then(result => {
+        if (generation !== camGeneration) { result.getTracks().forEach(t => t.stop()); throw new Error('Camera request ended'); }
+        return result;
+      });
+      stream = await Promise.race([request, new Promise((_, reject) => {
+        permissionTimer = setTimeout(() => reject(new Error('Camera request timed out')), 15000);
+      })]);
+      clearTimeout(permissionTimer);
+      if (generation !== camGeneration) { stream.getTracks().forEach(t => t.stop()); return; }
+      camStream = stream; camTrack = stream.getVideoTracks()[0];
+      if (!camTrack) throw new Error('Camera stream has no video');
+      const firstFrame = new Promise((resolve, reject) => {
+        readyCheck = () => { if (generation === camGeneration && camVideo.videoWidth && camVideo.videoHeight && camVideo.readyState >= 2) resolve(); };
+        camVideo.addEventListener('loadeddata',readyCheck);
+        camVideo.addEventListener('playing',readyCheck);
+        frameTimer = setTimeout(() => reject(new Error('Camera video timed out')), 6500);
+      });
+      camVideo.srcObject = stream;
+      camVideo.play()?.catch(() => {}); readyCheck();
+      await firstFrame;
+      if (generation !== camGeneration) return;
+      nativeCapture.hidden = true; updateCameraControls();
+      torchOn = false; btnTorch.hidden = true; btnTorch.disabled = false;
+      btnTorch.setAttribute('aria-pressed','false'); btnTorch.title='الفلاش مطفأ';
+      try { if (camTrack.getCapabilities?.().torch) btnTorch.hidden = false; } catch (_) {}
       camNote.textContent = '';
-    } catch (e) { camNote.textContent = ''; }
+    } catch (_) {
+      fallback('تعذّر فتح المعاينة. يمكنك استخدام كاميرا الجهاز أو استيراد صورة.');
+    } finally {
+      clearTimeout(statusTimer); clearTimeout(permissionTimer); clearTimeout(frameTimer);
+      if (readyCheck) { camVideo.removeEventListener('loadeddata',readyCheck); camVideo.removeEventListener('playing',readyCheck); }
+      if (generation === camGeneration) camOpening = false;
+    }
   }
+
   function closeLiveCam() {
     camGeneration++; camOpening = false;
     if (camStream) camStream.getTracks().forEach(t => t.stop());
