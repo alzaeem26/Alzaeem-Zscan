@@ -1,7 +1,7 @@
 /* Z.scan: fresh online navigation, offline shell and pinned OCR assets. */
-const VERSION = 'v0.4.18';
-const CACHE = 'zscan-v0418';
-const PRIOR_OCR_CACHES = ['zscan-v0414', 'zscan-v0413', 'zscan-v0412', 'zscan-v048'];
+const VERSION = 'v0.4.19';
+const CACHE = 'zscan-v0419';
+const PRIOR_OCR_CACHES = ['zscan-v0418', 'zscan-v0414', 'zscan-v0413', 'zscan-v0412', 'zscan-v048'];
 const ROOT = new URL(self.registration.scope);
 const SHELL = new URL('index.html', ROOT).href;
 async function fetchShell(url) {
