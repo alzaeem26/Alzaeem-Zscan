@@ -1,14 +1,13 @@
 # Z.scan
-ماسح مستندات يعمل بالكامل على الجهاز: مسح وقص وتصدير PDF، تحويل صور إلى PDF، تحويل Word إلى PDF، توقيع، مكتبة محلية.
-Offline-first PWA - no server needed, no document ever leaves the device.
+ماسح مستندات يعمل محلياً في المتصفح. لا تُرفع المستندات أو الصور إلى خادم.
 
-## Files
-- `index.html` - the whole app (self-contained; manifest + icons embedded)
-- `zscan-sw.js` - service worker for install/offline once hosted
-- `ocr/` - Tesseract.js and printed Arabic/English models; host with the app. No images/text are uploaded. The selected language assets are cached on first use; open online again if your browser clears them.
+- `index.html`: واجهة التطبيق ومسارات التحويل.
+- `manifest.webmanifest` و`zscan-icon-*.png` وملفّا `zscan-brand.png` و`zscan-favicon.png`: تعريف التثبيت والأيقونات.
+- `zscan-sw.js`: تشغيل الواجهة دون اتصال بعد تحميلها.
+- `ocr/`: محرك Tesseract.js ونماذج الطباعة العربية والإنجليزية. تُحمّل اللغة عند أول استخدام.
+- `pdf-engine/`: محرك PDF.js وملفاته الداعمة. تُحمّل أجزاء المحرك اللازمة عند التحويل؛ قد يحتاج ملف بنوع مختلف إلى ملفات دعم لم تُحمّل من قبل.
 
-The OCR tool exports editable .docx and .xlsx. Review recognized values before using them. Handwriting and automatic reconstruction of invoice tables are not supported.
+تحويل PDF إلى Word يستخرج النص المضمّن أو يحفظ الصفحات كصور؛ التنسيق المعقّد قد يتغير. أداة قراءة النص من الصور تُصدّر Word وExcel؛ راجع نتيجة القراءة قبل استخدامها.
 
-## Deploy
-Host both files and the `ocr/` folder in the same directory over HTTPS (e.g. GitHub Pages: Settings -> Pages -> main branch /root).
-On https the app registers zscan-sw.js and becomes installable as "Z.scan".
+## النشر
+انشر ملفات المشروع ومجلديه `ocr/` و`pdf-engine/` معاً عبر HTTPS، مثلاً GitHub Pages من جذر الفرع `main`. ظهور خيار تثبيت التطبيق يعتمد أيضاً على المتصفح والجهاز.
