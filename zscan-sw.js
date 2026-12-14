@@ -1,8 +1,9 @@
 /* Z.scan: fresh online navigation, offline shell and pinned OCR assets. */
-const VERSION = 'v0.4.20';
-const CACHE = 'zscan-v0420';
-const PRIOR_OCR_CACHES = ['zscan-v0419', 'zscan-v0418', 'zscan-v0414', 'zscan-v0413', 'zscan-v0412', 'zscan-v048'];
+const VERSION = 'v0.4.21';
+const CACHE = 'zscan-v0421';
+const PRIOR_OCR_CACHES = ['zscan-v0420', 'zscan-v0419', 'zscan-v0418', 'zscan-v0414', 'zscan-v0413', 'zscan-v0412', 'zscan-v048'];
 const ROOT = new URL(self.registration.scope);
+const INSTALL_FILES = ['manifest.webmanifest','zscan-icon-192.png','zscan-icon-512.png'].map(file => new URL(file,ROOT).href);
 const SHELL = new URL('index.html', ROOT).href;
 async function fetchShell(url) {
   const controller = new AbortController();
@@ -20,7 +21,9 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const {response, version} = await fetchShell(SHELL);
     if (version !== VERSION) throw new Error('App and worker versions do not match');
-    await (await caches.open(CACHE)).put(SHELL, response);
+    const cache = await caches.open(CACHE);
+    await cache.put(SHELL, response);
+    await cache.addAll(INSTALL_FILES);
     await self.skipWaiting();
   })());
 });
@@ -67,6 +70,8 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || url.origin !== ROOT.origin) return;
   if (request.mode === 'navigate' && (url.pathname === ROOT.pathname || url.pathname === new URL(SHELL).pathname)) {
     event.respondWith(appShell(request));
+  } else if (INSTALL_FILES.includes(url.href)) {
+    event.respondWith(caches.open(CACHE).then(async cache => (await cache.match(request)) || fetch(request)));
   } else if (url.pathname.startsWith(ROOT.pathname) && /^ocr\/[\w.-]+$/.test(url.pathname.slice(ROOT.pathname.length))) {
     event.respondWith(ocrAsset(request));
   }
