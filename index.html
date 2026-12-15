@@ -278,7 +278,7 @@
   #camVideo { display:block; width:100%; height:auto; background:#000; }
   #camStage { position:relative; width:100%; max-width:560px; flex:none; overflow:hidden; border-radius:14px; border:1px solid var(--brd); background:#000; direction:ltr; }
   #camStage [hidden] { display:none; }
-  #camSheet .capture-controls { display:grid; grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr); align-items:center; gap:3px; direction:rtl; --cam-pad:max(5px,env(safe-area-inset-left),env(safe-area-inset-right)); padding:5px var(--cam-pad) max(5px,env(safe-area-inset-bottom)); background:#102a3a; overflow-x:auto; }
+  #camSheet .capture-controls { display:grid; grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr); align-items:center; gap:3px; direction:rtl; --cam-pad:max(5px,env(safe-area-inset-left),env(safe-area-inset-right)); padding:5px var(--cam-pad) max(5px,env(safe-area-inset-bottom)); background:linear-gradient(106deg,#272729,#303137 86%,#2a2c30); overflow-x:auto; }
   #camSheet .capture-controls:has(#camNative:not([hidden])) { display:flex; justify-content:center; flex-wrap:nowrap; }
   #camSheet .capture-controls :is(.cam-side,#btnSnap) { grid-row:1; }
   #camSheet .capture-controls .cam-modes { grid-column:1; justify-content:flex-start; }
@@ -287,16 +287,16 @@
   @media (max-width:340px) { #camSheet .capture-controls { --cam-pad:max(1px,env(safe-area-inset-left),env(safe-area-inset-right)); gap:1px; } #camSheet .capture-controls .cam-side { gap:0; } }
   #camSheet .capture-controls .btn { min-height:44px; min-width:44px; flex:0 0 auto; padding:4px; font-size:13px; white-space:nowrap; }
   #camSheet .capture-controls .cam-side .btn { position:relative; isolation:isolate; background:none; border:0; border-radius:8px; box-shadow:none; color:#d9e8f1; }
-  #camSheet .capture-controls .cam-side .btn::before { content:""; position:absolute; z-index:-1; inset:4px; border:1px solid #536e7f; border-radius:8px; background:#1a3646; }
+  #camSheet .capture-controls .cam-side .btn::before { content:""; position:absolute; z-index:-1; inset:4px; border:1px solid #676a73; border-radius:8px; background:#353840; }
   #camSheet #batchUndo span { display:inline-block; transform:translateX(5px); }
   #camSheet .capture-controls .cam-side #batchUndo::before { border-color:transparent; background:transparent; }
   #camSheet .capture-controls .cam-side .btn[aria-pressed=true] { outline:none; color:#edffff; font-weight:800; }
-  #camSheet .capture-controls .cam-side .btn[aria-pressed=true]::before, #camSheet .capture-controls .cam-side #batchReview::before { border-color:#87b5bd; }
+  #camSheet .capture-controls .cam-side .btn[aria-pressed=true]::before, #camSheet .capture-controls .cam-side #batchReview::before { border-color:#8ac9e4; }
   #camSheet .capture-controls .cam-side .btn:focus-visible { outline:2px solid #b5e7de; outline-offset:-3px; }
   html[data-theme="day"] #camSheet .capture-controls .cam-side .btn { color:#163d56; }
   html[data-theme="day"] #camSheet .capture-controls .cam-side .btn::before { background:#d4e9f1; border-color:#7898a7; }
   html[data-theme="day"] #camSheet .capture-controls .cam-side .btn[aria-pressed=true]::before, html[data-theme="day"] #camSheet .capture-controls .cam-side #batchReview::before { border-color:#246e6b; }
-  #camSheet .capture-controls #btnSnap { grid-column:2; width:52px; height:52px; padding:0; border-radius:50%; border:3px solid #edf8ff; background:radial-gradient(ellipse 66% 40% at 32% 7%,#ffffff9e 0%,#c8effa30 48%,transparent 80%),radial-gradient(ellipse 76% 58% at 66% 108%,#8febfb58 0%,transparent 76%),linear-gradient(146deg,#adecf72c,#e5fdff0c 48%,#60aab62b); box-shadow:inset 0 0 4px #ffffff93,0 0 0 1px #45677b; }
+  #camSheet .capture-controls #btnSnap { grid-column:2; width:52px; height:52px; padding:0; border-radius:50%; border:3px solid #edf8ff; background:radial-gradient(ellipse at 36% 29%,#e0e4e9 0%,#bcc3ca 32%,#929da8 68%,#637280 100%); box-shadow:inset 0 0 4px #fff,0 0 0 2px #46545e; }
   html[data-theme="day"] #camSheet .capture-controls #btnSnap { border-color:#fff; box-shadow:inset 0 0 4px #ffffffbd,0 0 0 1px #436678; }
   #camSheet .capture-controls #btnSnap:active:not(:disabled) { box-shadow:inset 0 0 0 4px #455c6f,0 0 0 1px #45677b; }
   #camSheet .capture-controls #btnSnap:focus-visible { outline-offset:2px; outline-color:#62e9d7; }
@@ -314,6 +314,13 @@
   #camStage #btnTorch[hidden] { display:none; }
   #camSheet #camNote { bottom:8px; left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 20px); padding:6px 9px; margin:0; border-radius:8px; direction:rtl; pointer-events:none; }
   #camSheet #camNote:empty { display:none; }
+  #camSheet, #camSheet .camera-body, #camStage, #camSheet .capture-controls { touch-action:pan-x pan-y; }
+  #camZoom { position:absolute; z-index:2; left:50%; bottom:calc(var(--zoom-inset,0px) + 6px); transform:translateX(-50%); width:min(210px,calc(100% - 24px)); min-height:44px; display:flex; align-items:center; }
+  #camZoom[hidden], #camZoomValue { display:none; }
+  #camZoomRange { flex:1; min-width:0; height:44px; margin:0; background:transparent; accent-color:#7cd6f7; touch-action:pan-y; filter:drop-shadow(0 1px 1px #000); }
+  #camZoomRange[aria-disabled="true"] { pointer-events:none; }
+  #camSheet .camera-body:has(#camZoom:not([hidden])) #camNote { bottom:calc(var(--zoom-inset,0px) + 55px); }
+
   #pdfWordMode { display:block; margin-block:4px 8px; max-width:100%; }
   #batchReviewStatus { font-size:13px; }
   #editor.batch-loading .handle { visibility:hidden; }
@@ -367,7 +374,7 @@
 <body>
 <header>
   <div class="header-brand"><img class="brand-mark" src="./zscan-brand.png" alt="" width="33" height="33"><div class="logo" dir="ltr" role="img" aria-label="Z.scan"><span class="brand-z">Z</span><svg class="brand-globe" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1178cf"/><path d="m5 6 4-3 4 2-2 3-3 1 2 3-2 2-3-2-2-2zm13 1 4 3-1 5-4-1-2-3zM9 15l4-2 4 3-2 5-3 1-1-4z" fill="#78e68b"/><path d="M4 8a9 9 0 0 1 7-5" fill="none" stroke="#e2f8ff" stroke-width="1.3" stroke-linecap="round"/></svg>scan</div></div>
-  <bdi id="appVersion" class="version" aria-label="الإصدار 0.4.31">v0.4.31</bdi>
+  <bdi id="appVersion" class="version" aria-label="الإصدار 0.4.34">v0.4.34</bdi>
   <div class="privacy">المعالجة كاملة على جهازك، لا يُرفع أي مستند</div>
   <button class="btn btn-ghost" id="themeToggle" type="button" aria-label="تفعيل الوضع النهاري" title="تفعيل الوضع النهاري">
     <svg class="theme-sun" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg>
@@ -534,6 +541,7 @@
       <button type="button" id="btnTorch" class="btn btn-ghost" aria-label="الفلاش" aria-pressed="false" title="الفلاش مطفأ" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7l1-8Z"/><path class="flash-off" d="m3 3 18 18"/></svg>
       </button>
+      <div id="camZoom" hidden><input type="range" id="camZoomRange" dir="rtl" aria-label="زوم الكاميرا"><output id="camZoomValue" for="camZoomRange"></output></div>
     </div>
     <div class="sheet-note" id="camNote" role="status"></div>
   </div>
@@ -2658,7 +2666,59 @@ const ZTextExport = (() => {
   const camVideo = document.getElementById('camVideo');
   const camNote = document.getElementById('camNote');
   const btnTorch = document.getElementById('btnTorch');
+  const camZoom=document.getElementById('camZoom'), zoomRange=document.getElementById('camZoomRange'), zoomValue=document.getElementById('camZoomValue');
   let camStream = null, camTrack = null, torchOn = false;
+  let cameraSettingsBusy=false, zoomApplied=null, zoomInitial=null;
+  for (const type of ['touchstart','touchmove']) camSheet.addEventListener(type,event=>{
+    if (event.touches.length>1 && event.cancelable) event.preventDefault();
+  },{passive:false});
+  function positionCameraZoom() {
+    if (camZoom.hidden || !camVideo.videoWidth || !camVideo.videoHeight) return;
+    const w=camVideo.clientWidth,h=camVideo.clientHeight;
+    const fittedHeight=Math.min(h,w*camVideo.videoHeight/camVideo.videoWidth);
+    camZoom.closest('.camera-body').style.setProperty('--zoom-inset',`${Math.max(0,(h-fittedHeight)/2)}px`);
+  }
+  camVideo.addEventListener('resize',positionCameraZoom);
+  window.addEventListener('resize',positionCameraZoom);
+  function resetCameraZoom() {
+    camZoom.hidden=true; zoomApplied=zoomInitial=null; cameraSettingsBusy=false;
+  }
+  function showCameraZoom(track,caps) {
+    const range=caps?.zoom, current=track.getSettings?.().zoom;
+    if (!range || ![range.min,range.max,current].every(Number.isFinite) || range.max<=range.min || current<range.min || current>range.max) return;
+    zoomRange.min=range.min; zoomRange.max=range.max;
+    zoomRange.step=Number.isFinite(range.step)&&range.step>0 ? range.step : 'any';
+    zoomInitial=zoomApplied=current; zoomRange.value=current; showZoomValue(current); camZoom.hidden=false; positionCameraZoom();
+  }
+  function showZoomValue(value) { zoomRange.value=value; zoomValue.value=`${Number(value.toFixed(2))}×`; zoomRange.setAttribute('aria-valuetext',zoomValue.value); }
+  function cameraConstraint(zoom,torch) {
+    const state={};
+    if (zoom!==null) state.zoom=zoom;
+    if (!btnTorch.hidden) state.torch=torch;
+    return {advanced:[state]};
+  }
+  zoomRange.addEventListener("keydown",event=>{ if (cameraSettingsBusy && ["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End","PageUp","PageDown"].includes(event.key)) event.preventDefault(); });
+  zoomRange.onchange=async()=>{
+    if (camZoom.hidden || cameraSettingsBusy || shooting || !camTrack) return;
+    const track=camTrack, requested=zoomRange.valueAsNumber;
+    if (!Number.isFinite(requested)) return;
+    cameraSettingsBusy=true; updateCameraControls();
+    try {
+      await track.applyConstraints(cameraConstraint(requested,torchOn));
+      if (track!==camTrack) return;
+      const actual=track.getSettings?.().zoom;
+      if (!Number.isFinite(actual) || Math.abs(actual-requested)>0.011) throw new Error('Zoom was not applied');
+      zoomApplied=actual; camNote.textContent='';
+    } catch (_) {
+      if (track===camTrack) {
+        const actual=track.getSettings?.().zoom;
+        if (Number.isFinite(actual)) zoomApplied=actual;
+        camNote.textContent='تعذّر تغيير زوم الكاميرا.';
+      }
+    } finally {
+      if (track===camTrack) { showZoomValue(zoomApplied); cameraSettingsBusy=false; updateCameraControls(); }
+    }
+  };
   let camOpening = false, camGeneration = 0;
   const BATCH_LIMIT = 60, BATCH_BYTES = 48 * 1024 * 1024;
   const camSingle = document.getElementById('camSingle'), camBatch = document.getElementById('camBatch');
@@ -2678,11 +2738,14 @@ const ZTextExport = (() => {
     count.hidden = !modeBatch; count.textContent = 'اللقطات: ' + batch.length + ' من ' + BATCH_LIMIT;
     undo.hidden = review.hidden = !modeBatch;
     undo.disabled = review.disabled = !batch.length || shooting || camVideo.hidden;
-    snapButton.disabled = !ready || (modeBatch && (batch.length >= BATCH_LIMIT || batchBytes >= BATCH_BYTES));
+    zoomRange.disabled = !ready;
+    zoomRange.setAttribute('aria-disabled',String(!ready || cameraSettingsBusy));
+    btnTorch.disabled = shooting || cameraSettingsBusy;
+    snapButton.disabled = !ready || cameraSettingsBusy || (modeBatch && (batch.length >= BATCH_LIMIT || batchBytes >= BATCH_BYTES));
   }
   function startCameraSession() {
     modeBatch = false; batch = []; batchBytes = 0;
-    camSheet.classList.add('open'); camNote.textContent = ''; nativeCapture.hidden = true;
+    resetCameraZoom(); camSheet.classList.add('open'); camNote.textContent = ''; nativeCapture.hidden = true;
     updateCameraControls(); return openLiveCam();
   }
   function finishReviewUI() {
@@ -2771,7 +2834,7 @@ const ZTextExport = (() => {
       if (generation !== camGeneration) return;
       ++camGeneration; camOpening = false;
       if (camStream) camStream.getTracks().forEach(t => t.stop());
-      camStream = null; camTrack = null; camVideo.srcObject = null; btnTorch.hidden = true;
+      camStream = null; camTrack = null; camVideo.srcObject = null; btnTorch.hidden = true; resetCameraZoom();
       camNote.textContent = message; nativeCapture.hidden = false; updateCameraControls();
     };
     try {
@@ -2801,7 +2864,7 @@ const ZTextExport = (() => {
       nativeCapture.hidden = true; updateCameraControls();
       torchOn = false; btnTorch.hidden = true; btnTorch.disabled = false;
       btnTorch.setAttribute('aria-pressed','false'); btnTorch.title='الفلاش مطفأ';
-      try { if (camTrack.getCapabilities?.().torch) btnTorch.hidden = false; } catch (_) {}
+      try { const caps=camTrack.getCapabilities?.(); if (caps?.torch) btnTorch.hidden=false; showCameraZoom(camTrack,caps); } catch (_) {}
       camNote.textContent = '';
     } catch (_) {
       fallback('تعذّر فتح المعاينة. يمكنك استخدام كاميرا الجهاز أو استيراد صورة.');
@@ -2815,7 +2878,7 @@ const ZTextExport = (() => {
   function closeLiveCam() {
     camGeneration++; camOpening = false;
     if (camStream) camStream.getTracks().forEach(t => t.stop());
-    camStream = null; camTrack = null;
+    camStream = null; camTrack = null; resetCameraZoom();
     camVideo.srcObject = null; snapButton.disabled = true;
     btnTorch.hidden = true; btnTorch.disabled = false;
     btnTorch.setAttribute('aria-pressed','false'); btnTorch.title='الفلاش مطفأ';
@@ -2828,15 +2891,15 @@ const ZTextExport = (() => {
   btnTorch.onclick = async () => {
     if (!camTrack || btnTorch.disabled) return;
     const track = camTrack, wanted = !torchOn;
-    btnTorch.disabled = true;
+    cameraSettingsBusy=true; updateCameraControls();
     try {
-      await track.applyConstraints({advanced:[{torch:wanted}]});
+      await track.applyConstraints(cameraConstraint(zoomApplied,wanted));
       if(track !== camTrack)return;
       torchOn = wanted;
       btnTorch.setAttribute('aria-pressed',String(torchOn));
       btnTorch.title = torchOn ? 'الفلاش شغّال' : 'الفلاش مطفأ';
     } catch (_) { if(track === camTrack)camNote.textContent='تعذّر تغيير الفلاش.'; }
-    finally { if(track === camTrack)btnTorch.disabled = false; }
+    finally { if(track === camTrack){cameraSettingsBusy=false;updateCameraControls();} }
   };
   function grabVideo(limit) {
     if (!camVideo.videoWidth || !camVideo.videoHeight) throw new Error('No frame');
@@ -2861,7 +2924,7 @@ const ZTextExport = (() => {
         camNote.textContent = batch.length === BATCH_LIMIT ? 'وصلت إلى 60 لقطة. راجعها ثم ابدأ دفعة جديدة.' : '';
         return;
       }
-      if (window.ImageCapture) {
+      if (window.ImageCapture && zoomApplied === zoomInitial) {
         try { bitmap = await createImageBitmap(await new ImageCapture(camTrack).takePhoto()); } catch (_) {}
       }
       if (generation !== camGeneration) return;
