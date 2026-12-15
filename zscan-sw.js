@@ -1,7 +1,7 @@
 /* Z.scan: fresh online navigation, offline shell and pinned OCR assets. */
-const VERSION = 'v0.4.37';
-const CACHE = 'zscan-v0437';
-const PRIOR_OCR_CACHES = ['zscan-v0436', 'zscan-v0434', 'zscan-v0431', 'zscan-v0428', 'zscan-v0427', 'zscan-v0425', 'zscan-v0423', 'zscan-v0422', 'zscan-v0421', 'zscan-v0420', 'zscan-v0419', 'zscan-v0418', 'zscan-v0414', 'zscan-v0413', 'zscan-v0412', 'zscan-v048'];
+const VERSION = 'v0.4.38';
+const CACHE = 'zscan-v0438';
+const PRIOR_OCR_CACHES = ['zscan-v0437', 'zscan-v0436', 'zscan-v0434', 'zscan-v0431', 'zscan-v0428', 'zscan-v0427', 'zscan-v0425', 'zscan-v0423', 'zscan-v0422', 'zscan-v0421', 'zscan-v0420', 'zscan-v0419', 'zscan-v0418', 'zscan-v0414', 'zscan-v0413', 'zscan-v0412', 'zscan-v048'];
 const ROOT = new URL(self.registration.scope);
 const INSTALL_FILES = ['manifest.webmanifest','zscan-icon-192.png','zscan-icon-512.png','zscan-brand.png','zscan-favicon.png'].map(file => new URL(file,ROOT).href);
 const SHELL = new URL('index.html', ROOT).href;
@@ -70,11 +70,11 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || url.origin !== ROOT.origin) return;
   if (request.mode === 'navigate' && (url.pathname === ROOT.pathname || url.pathname === new URL(SHELL).pathname)) {
     event.respondWith(appShell(request));
-  } else if (url.pathname.startsWith(new URL('pdf-engine/',ROOT).pathname) || INSTALL_FILES.includes(url.href)) {
+  } else if (url.pathname.startsWith(new URL('pdf-engine/',ROOT).pathname) || INSTALL_FILES.includes(url.href) || url.href === new URL('zscan-pdf-table.mjs',ROOT).href) {
     event.respondWith(caches.open(CACHE).then(async cache => {
       const hit = await cache.match(request); if (hit) return hit;
       if (url.pathname.startsWith(new URL('pdf-engine/',ROOT).pathname)) {
-        for (const old of ['zscan-v0436', 'zscan-v0434', 'zscan-v0431', 'zscan-v0428', 'zscan-v0427', 'zscan-v0425', 'zscan-v0423','zscan-v0422']) {
+        for (const old of ['zscan-v0437', 'zscan-v0436', 'zscan-v0434', 'zscan-v0431', 'zscan-v0428', 'zscan-v0427', 'zscan-v0425', 'zscan-v0423','zscan-v0422']) {
           if (!await caches.has(old)) continue;
           const previous = await (await caches.open(old)).match(request);
           if (previous) return previous; // Unchanged bundled PDF engine.
